@@ -1,0 +1,130 @@
+import { useMemo, useState } from 'react'
+import { Link2 } from 'lucide-react'
+import { detectCardType } from '@/shared/detect'
+import { INTENT_LABELS } from '@/shared/labels'
+import { INTENTS, type CardDraft, type Intent } from '@/shared/types'
+import { normalizeHttpUrl, titleFromUrl } from '@/shared/urls'
+
+const emptyDraft = (): CardDraft => ({
+  url: '',
+  title: '',
+  excerpt: '',
+  type: 'other',
+  intent: 'try',
+  note: '',
+})
+
+export function CaptureForm({
+  initial,
+  submitLabel = 'ذخیره',
+  onSubmit,
+}: {
+  initial?: Partial<CardDraft>
+  submitLabel?: string
+  onSubmit: (draft: CardDraft) => Promise<void> | void
+}) {
+  const [draft, setDraft] = useState<CardDraft>({ ...emptyDraft(), ...initial })
+  const [titleTouched, setTitleTouched] = useState(Boolean(initial?.title))
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const normalized = useMemo(() => normalizeHttpUrl(draft.url), [draft.url])
+  const open = Boolean(normalized) || Boolean(initial?.url)
+
+  function patch(partial: Partial<CardDraft>) {
+    setDraft((current) => ({ ...current, ...partial }))
+  }
+
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault()
+    if (!normalized) {
+      setError('لینک معتبر وارد کنید.')
+      return
+    }
+    setBusy(true)
+    try {
+      await onSubmit({
+        ...draft,
+        url: normalized,
+        title: draft.title.trim() || titleFromUrl(normalized),
+        type: draft.type || detectCardType(normalized),
+        note: draft.note.trim(),
+        excerpt: draft.excerpt.trim(),
+      })
+      if (!initial?.url) {
+        setDraft(emptyDraft())
+        setTitleTouched(false)
+      }
+      setError(null)
+    } catch {
+      setError('ذخیره انجام نشد.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label className="mb-2 block text-[11px] text-white/55">آدرس لینک</label>
+      <div className="relative">
+        <Link2 className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-white/35" />
+        <input
+          value={draft.url}
+          onChange={(event) => {
+            const url = event.target.value
+            const next = normalizeHttpUrl(url)
+            patch({
+              url,
+              type: next ? detectCardType(next) : draft.type,
+              title: !titleTouched ? (next ? titleFromUrl(next) : '') : draft.title,
+            })
+          }}
+          placeholder="https://..."
+          className="field !pr-10"
+          dir="ltr"
+          autoFocus={!initial?.url}
+        />
+      </div>
+      <div className={open ? 'composer open' : 'composer'}>
+        <div className="composer-inner">
+          <label className="mb-2 mt-3 block text-[11px] text-white/55">عنوان</label>
+          <input
+            value={draft.title}
+            onChange={(event) => {
+              setTitleTouched(true)
+              patch({ title: event.target.value })
+            }}
+            placeholder="برای خودت اسم بگذار"
+            className="field"
+          />
+          <p className="mb-2 mt-3 text-[11px] text-white/55">نیت ذخیره</p>
+          <div className="flex flex-wrap gap-2">
+            {INTENTS.map((intent) => (
+              <button
+                key={intent}
+                type="button"
+                className="intent-chip"
+                aria-pressed={draft.intent === intent}
+                onClick={() => patch({ intent: intent as Intent })}
+              >
+                {INTENT_LABELS[intent]}
+              </button>
+            ))}
+          </div>
+          <label className="mb-2 mt-3 block text-[11px] text-white/55">یادداشت کوتاه</label>
+          <input
+            value={draft.note}
+            onChange={(event) => patch({ note: event.target.value })}
+            placeholder="وقتی برگشتی چرا بازش کنی؟"
+            className="field"
+          />
+          {error ? (
+            <p className="mt-2 rounded-xl bg-destructive/15 px-3 py-2 text-xs text-amber-100">{error}</p>
+          ) : null}
+          <button type="submit" className="btn-primary" disabled={busy}>
+            {busy ? 'در حال ذخیره...' : submitLabel}
+          </button>
+        </div>
+      </div>
+    </form>
+  )
+}

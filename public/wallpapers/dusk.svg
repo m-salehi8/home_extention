@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b1430"/>
+      <stop offset="38%" stop-color="#5a2d4a"/>
+      <stop offset="68%" stop-color="#c45b4a"/>
+      <stop offset="100%" stop-color="#f0b36a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="72%" r="22%">
+      <stop offset="0%" stop-color="#ffe6b0"/>
+      <stop offset="40%" stop-color="#ffb15a" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#ffb15a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#sun)"/>
+  <ellipse cx="960" cy="760" rx="90" ry="90" fill="#ffd89a" opacity="0.9"/>
+  <path fill="#3a2238" d="M0 760 C 240 700, 420 790, 680 740 C 940 690, 1180 790, 1460 735 C 1660 698, 1800 750, 1920 730 L1920 1080 L0 1080 Z"/>
+  <path fill="#241628" d="M0 860 C 280 800, 520 900, 820 845 C 1120 790, 1400 900, 1920 840 L1920 1080 L0 1080 Z"/>
+  <path fill="#160e1c" d="M0 950 C 360 910, 760 980, 1180 930 C 1500 895, 1720 950, 1920 930 L1920 1080 L0 1080 Z"/>
+</svg>

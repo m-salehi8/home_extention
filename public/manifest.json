@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "یادم",
+  "version": "1.0.0",
+  "description": "صفحهٔ تب جدید برای نگه داشتن لینک‌ها همراه با نیت و دلیل ذخیره.",
+  "permissions": ["storage", "activeTab", "scripting", "bookmarks", "tabs"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "action": {
+    "default_title": "ذخیره در یادم",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "commands": {
+    "save-intent": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+S",
+        "mac": "Command+Shift+S"
+      },
+      "description": "ذخیره لینک فعلی در یادم"
+    }
+  }
+}

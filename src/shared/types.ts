@@ -1,0 +1,77 @@
+import type { UiThemeId } from '@/shared/themes'
+
+export type { UiThemeId }
+
+export const CARD_TYPES = ['product', 'tool', 'skill', 'repo', 'other'] as const
+export type CardType = (typeof CARD_TYPES)[number]
+
+export const INTENTS = ['buy', 'try', 'learn', 'compare', 'read', 'share'] as const
+export type Intent = (typeof INTENTS)[number]
+
+export const CARD_STATUSES = ['inbox', 'done', 'archived'] as const
+export type CardStatus = (typeof CARD_STATUSES)[number]
+
+export type CardSource = 'manual' | 'bookmark'
+
+export type IntentCard = {
+  id: string
+  url: string
+  title: string
+  favicon: string
+  type: CardType
+  intent: Intent | null
+  note: string
+  excerpt: string
+  description: string
+  source: CardSource
+  createdAt: number
+  lastOpenedAt: number | null
+  status: CardStatus
+}
+
+export type Shortcut = {
+  id: string
+  title: string
+  url: string
+}
+
+export type SearchEngine = 'google' | 'bing' | 'duckduckgo'
+
+export type WallpaperId = 'ridge' | 'dusk' | 'aurora'
+
+export type TotpAccount = {
+  id: string
+  issuer: string
+  account: string
+  secret: string
+  digits: number
+  period: number
+}
+
+export type DailyQuest = {
+  day: string
+  cardId: string
+}
+
+export type AppState = {
+  cards: IntentCard[]
+  shortcuts: Shortcut[]
+  wallpaperId: WallpaperId
+  uiThemeId: UiThemeId
+  dailyNote: string
+  searchEngine: SearchEngine
+  totpAccounts: TotpAccount[]
+  codesHidden: boolean
+  streakCount: number
+  streakDay: string
+  dailyQuest: DailyQuest | null
+}
+
+export type CardDraft = {
+  url: string
+  title: string
+  excerpt: string
+  type: CardType
+  intent: Intent
+  note: string
+}

@@ -1,0 +1,507 @@
+/* Per-theme dashboard shells — not recolors of the same grid. */
+
+.deck-hero,
+.tide-masthead,
+.dune-dock {
+  display: none;
+}
+
+/* ——— Slidecraft: deck hero + stage column ——— */
+.desk-dashboard.layout-slidecraft {
+  grid-template-columns: 252px minmax(480px, 1fr) 268px;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'deck-hero deck-hero deck-hero'
+    'topbar topbar topbar'
+    'rail-start main rail-end';
+  gap: 20px 28px;
+  padding: 18px 24px 28px;
+  width: min(1440px, calc(100vw - 28px));
+  height: 100vh;
+  max-height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.layout-slidecraft .desk-main,
+.layout-obsidian .desk-main {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.layout-slidecraft .intent-board,
+.layout-obsidian .intent-board {
+  min-height: 0 !important;
+  max-height: 100% !important;
+  flex: 1;
+}
+
+.layout-slidecraft .deck-hero {
+  display: block;
+  grid-area: deck-hero;
+  padding: 8px 12px 4px;
+  text-align: center;
+}
+
+.deck-hero-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(245 240 230 / 0.55);
+}
+
+.deck-hero-title {
+  margin: 6px 0 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(3.25rem, 6vw, 5rem);
+  line-height: 1.05;
+  color: #f5f0e6;
+  text-shadow: 0 8px 40px rgb(200 150 60 / 0.35);
+}
+
+.deck-hero-lead {
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+  color: rgb(232 237 242 / 0.65);
+}
+
+.deck-hero-streak {
+  margin: 14px auto 0;
+  max-width: 36rem;
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: rgb(212 168 83 / 0.85);
+}
+
+.layout-slidecraft .desk-topbar {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'settings search';
+  justify-items: stretch;
+  padding: 12px 20px;
+  background: rgb(4 10 16 / 0.28);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: none;
+}
+
+.layout-slidecraft .desk-topbar-clock,
+.layout-slidecraft .desk-topbar-meta {
+  display: none;
+}
+
+.layout-slidecraft .desk-topbar-search {
+  width: 100%;
+  max-width: 720px;
+  justify-self: center;
+}
+
+.layout-slidecraft .desk-rail-end .desk-rail-widget {
+  background: rgb(4 10 16 / 0.32) !important;
+  border: 1px solid rgb(255 255 255 / 0.09) !important;
+  backdrop-filter: blur(20px);
+  box-shadow: none;
+}
+
+.layout-slidecraft .intent-board {
+  min-height: calc(100vh - 340px);
+  background: rgb(3 8 12 / 0.32) !important;
+  border: 1px solid rgb(255 255 255 / 0.1) !important;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.25) inset,
+    0 24px 80px rgb(0 0 0 / 0.35);
+}
+
+.layout-slidecraft .intent-board .widget-title {
+  font-size: 1.65rem;
+  font-weight: 500;
+}
+
+.layout-slidecraft .intent-board-panes {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.layout-slidecraft .intent-board-detail {
+  order: -1;
+  min-height: 240px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 16px;
+  background: rgb(0 0 0 / 0.2);
+}
+
+.layout-slidecraft .intent-board-list {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  max-height: 168px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+  border: none;
+  background: transparent;
+}
+
+.layout-slidecraft .intent-row {
+  flex: 0 0 min(240px, 42vw);
+  border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.layout-slidecraft .intent-board-filters {
+  justify-content: center;
+  opacity: 0.85;
+}
+
+.layout-slidecraft .desk-wallpaper-photo {
+  opacity: 0.48;
+}
+
+.layout-slidecraft .desk-scrim {
+  opacity: 0.72;
+}
+
+/* ——— Tide: masthead + editorial rails ——— */
+.desk-dashboard.layout-tide {
+  grid-template-columns: 252px minmax(460px, 1fr) 268px;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'tide-mast tide-mast tide-mast'
+    'topbar topbar topbar'
+    'rail-start main rail-end';
+  gap: 20px 28px;
+  padding: 22px 28px 28px;
+  height: 100vh;
+  max-height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  align-items: stretch;
+}
+
+.layout-tide .tide-masthead {
+  display: block;
+  grid-area: tide-mast;
+  padding-bottom: 8px;
+}
+
+.tide-mast-eyebrow {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(232 220 200 / 0.5);
+}
+
+.tide-mast-title {
+  margin: 8px 0 0;
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 400;
+  color: #e8dcc8;
+}
+
+.tide-mast-rule {
+  display: block;
+  margin: 18px 0 0;
+  height: 0;
+  border: none;
+  border-top: 1px dashed rgb(232 220 200 / 0.35);
+}
+
+.layout-tide .desk-topbar-clock {
+  display: none;
+}
+
+.layout-tide .desk-topbar {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'settings search';
+  gap: 20px;
+}
+
+.layout-tide .desk-topbar-meta {
+  display: none;
+}
+
+.layout-tide .desk-settings-trigger {
+  grid-area: settings;
+  grid-column: 1;
+  justify-self: start;
+}
+
+.layout-tide .desk-topbar-search {
+  grid-area: search;
+  grid-column: 2;
+}
+
+.layout-tide .desk-rail {
+  gap: 28px;
+}
+
+.layout-tide .desk-rail-widget {
+  padding: 22px 22px !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px dashed rgb(232 220 200 / 0.22) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.layout-tide .desk-main {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.layout-tide .desk-rail {
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
+
+.layout-tide .intent-board {
+  padding: 18px 22px !important;
+  background: transparent !important;
+  border: 1px dashed rgb(232 220 200 / 0.28) !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  flex: 1;
+}
+
+.layout-tide .intent-board-panes {
+  min-height: 0;
+}
+
+.layout-tide .intent-board-list,
+.layout-tide .intent-board-detail {
+  min-height: 0;
+  max-height: 100%;
+}
+
+.layout-tide .intent-detail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.layout-tide .intent-detail-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 4px;
+}
+
+.layout-tide .intent-detail-actions {
+  flex-shrink: 0;
+  margin-top: 0;
+  padding-top: 12px;
+  border-top: 1px dashed rgb(232 220 200 / 0.18);
+  background: rgb(5 5 5 / 0.92);
+  position: relative;
+  z-index: 1;
+}
+
+.layout-tide .intent-board-capture {
+  border: 1px dashed rgb(232 220 200 / 0.2);
+  background: rgb(232 220 200 / 0.02);
+}
+
+.layout-tide .intent-filter-chip {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 4px 8px;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: rgb(232 220 200 / 0.35);
+  color: rgb(232 220 200 / 0.65);
+}
+
+.layout-tide .intent-filter-chip-active {
+  color: #e8dcc8;
+  text-decoration-color: var(--amber);
+  background: transparent;
+  box-shadow: none;
+}
+
+.layout-tide .intent-board-toolbar {
+  margin-bottom: 20px;
+}
+
+.layout-tide .desk-main,
+.layout-tide .desk-rail {
+  position: relative;
+  z-index: 2;
+}
+
+.layout-tide .desk-dashboard {
+  padding-bottom: 36px;
+}
+
+.layout-tide .desk-ornament-tide {
+  height: 52px;
+  opacity: 0.38;
+  z-index: 0;
+  mask-image: linear-gradient(to top, black 30%, transparent);
+}
+
+.layout-tide .intent-detail-actions {
+  background: #050505;
+  box-shadow: 0 -12px 24px #050505;
+}
+
+/* ——— Dunelight: pill topbar + three-column laptop grid ——— */
+.desk-dashboard.layout-dunelight {
+  grid-template-columns: 252px minmax(460px, 1fr) 268px;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'topbar topbar topbar'
+    'rail-start main rail-end';
+  gap: 14px 16px;
+  padding: 14px 16px 18px;
+  width: min(1400px, calc(100vw - 32px));
+  height: 100vh;
+  max-height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.layout-dunelight .dune-dock {
+  display: none;
+}
+
+.layout-dunelight .desk-main {
+  min-height: 0;
+  max-width: none;
+  margin-inline: 0;
+}
+
+.layout-dunelight .desk-rail {
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
+
+.layout-dunelight .desk-rail-widget,
+.layout-dunelight .desk-rail .glass {
+  border-radius: 24px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(14 6 22 / 0.62);
+  backdrop-filter: blur(18px);
+}
+
+.layout-dunelight .intent-board {
+  min-height: 0 !important;
+  max-height: 100% !important;
+  flex: 1;
+}
+
+.layout-dunelight .intent-board {
+  border-radius: 36px !important;
+  border: 1px solid rgb(240 171 252 / 0.18) !important;
+  box-shadow:
+    0 0 80px rgb(192 96 200 / 0.15),
+    0 32px 64px rgb(0 0 0 / 0.45);
+}
+
+.layout-dunelight .desk-scrim {
+  opacity: 0.38;
+}
+
+.layout-dunelight .desk-grain {
+  opacity: 0.65;
+}
+
+.layout-dunelight .widget-title,
+.layout-dunelight .desk-topbar-time-dune {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+.layout-dunelight .intent-board .widget-eyebrow {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.layout-dunelight .intent-row {
+  border-radius: 20px;
+}
+
+.layout-dunelight .intent-filter-chip {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+/* ——— Obsidian: asymmetric HUD ——— */
+.desk-dashboard.layout-obsidian {
+  grid-template-columns: 252px minmax(460px, 1fr) 268px;
+  grid-template-areas:
+    'topbar topbar topbar'
+    'rail-start main rail-end';
+  gap: 16px 20px;
+  padding: 16px 20px 22px;
+  height: 100vh;
+  max-height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.layout-obsidian .desk-main {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.layout-obsidian .desk-main {
+  border-inline-start: 2px solid rgb(94 234 212 / 0.35);
+  padding-inline-start: 18px;
+}
+
+.layout-obsidian .intent-board {
+  border-radius: 4px !important;
+  border: 1px solid rgb(94 234 212 / 0.2) !important;
+  background: linear-gradient(165deg, rgb(8 16 22 / 0.85), rgb(4 8 12 / 0.92)) !important;
+  position: relative;
+}
+
+.layout-obsidian .intent-board::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgb(94 234 212 / 0.03) 0,
+    rgb(94 234 212 / 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.4;
+  border-radius: inherit;
+}
+
+.layout-obsidian .desk-topbar {
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgb(10 18 26 / 0.95), rgb(6 10 16 / 0.9));
+  border: 1px solid rgb(94 234 212 / 0.22);
+}
+
+.layout-obsidian .desk-topbar-time {
+  color: #5eead4;
+  font-variant-numeric: tabular-nums;
+}
+
+.layout-obsidian .desk-rail-widget {
+  border-radius: 4px !important;
+  border-color: rgb(94 234 212 / 0.15) !important;
+}
+
+.layout-obsidian .intent-row-active {
+  box-shadow: inset 3px 0 0 #5eead4;
+}

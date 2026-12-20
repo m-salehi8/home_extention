@@ -1,0 +1,503 @@
+/* Per-theme typography, layout, and atmosphere (Vazirmatn remains body in RTL). */
+.widget-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.widget-title {
+  margin: 4px 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: var(--font-display);
+  font-style: var(--font-display-style, normal);
+  color: var(--foreground);
+  line-height: 1.35;
+}
+
+.desk-wallpaper-photo {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: var(--desk-photo-opacity, 0.42);
+  mix-blend-mode: var(--desk-photo-blend, soft-light);
+  transition: opacity 480ms var(--ease);
+}
+
+.desk-ornament-tide,
+.desk-ornament-slidecraft,
+.desk-bokeh-slidecraft,
+.desk-dune-aurora {
+  display: none;
+  pointer-events: none;
+  position: fixed;
+  z-index: 0;
+}
+
+/* ——— Slidecraft: pitch deck, forest night, thin glass ——— */
+[data-theme='slidecraft'] {
+  --font-display: 'Playfair Display', 'Times New Roman', serif;
+  --font-display-style: italic;
+  --foreground: #e8edf2;
+  --text-muted: rgb(200 210 220 / 0.55);
+  --glass-blur: 22px;
+  --glass-solid: rgb(6 14 22 / 0.42);
+  --glass-border: rgb(255 255 255 / 0.14);
+  --radius-glass: 20px;
+  --desk-gap: 24px;
+  --desk-photo-opacity: 0.35;
+  --desk-photo-blend: soft-light;
+}
+
+[data-theme='slidecraft'] .desk-dashboard {
+  grid-template-columns: 196px minmax(620px, 1fr) 200px;
+  gap: var(--desk-gap) 32px;
+  padding: 20px 28px 28px;
+}
+
+[data-theme='slidecraft'] .desk-topbar {
+  background: rgb(4 12 18 / 0.35);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2) inset;
+  backdrop-filter: blur(24px);
+  padding: 18px 24px;
+}
+
+[data-theme='slidecraft'] .desk-topbar-time {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 2.35rem;
+  color: #f5f0e6;
+}
+
+[data-theme='slidecraft'] .desk-topbar-brand {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.25rem;
+}
+
+[data-theme='slidecraft'] .widget-title {
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+[data-theme='slidecraft'] .intent-board {
+  min-height: calc(100vh - 132px);
+  max-height: calc(100vh - 132px);
+  padding: 22px 26px !important;
+  background: rgb(4 10 16 / 0.38) !important;
+  border: 1px solid rgb(255 255 255 / 0.11) !important;
+}
+
+[data-theme='slidecraft'] .intent-board-capture {
+  background: rgb(0 0 0 / 0.22);
+  border: 1px solid rgb(255 255 255 / 0.08);
+}
+
+[data-theme='slidecraft'] .desk-rail {
+  gap: 18px;
+}
+
+[data-theme='slidecraft'] .desk-glow {
+  opacity: 0.65;
+}
+
+[data-theme='slidecraft'] .desk-ornament-slidecraft {
+  display: block;
+  right: -5%;
+  bottom: -5%;
+  width: min(55vw, 720px);
+  height: min(50vh, 520px);
+  background:
+    radial-gradient(ellipse 45% 40% at 70% 55%, rgb(220 170 70 / 0.45), transparent 58%),
+    radial-gradient(ellipse 35% 30% at 55% 70%, rgb(90 150 200 / 0.25), transparent 55%);
+  filter: blur(40px);
+}
+
+[data-theme='slidecraft'] .desk-bokeh-slidecraft {
+  display: block;
+  left: 5%;
+  top: 15%;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgb(255 220 120 / 0.2), transparent 70%);
+  filter: blur(30px);
+}
+
+/* ——— Tide: editorial cream/black, dashed rules, engraving ——— */
+[data-theme='tide'] {
+  --font-display: 'Libre Baskerville', Georgia, serif;
+  --font-display-style: normal;
+  --foreground: #e8dcc8;
+  --text-muted: rgb(232 220 200 / 0.48);
+  --desk-gap: 22px;
+  --desk-photo-opacity: 0.12;
+  --desk-photo-blend: luminosity;
+  --glass-blur: 0;
+  --glass-solid: #050505;
+  --glass-border: rgb(232 220 200 / 0.22);
+  --radius-glass: 2px;
+}
+
+[data-theme='tide'] body,
+[data-theme='tide'] .desk {
+  color: var(--foreground);
+}
+
+/* Tide column rhythm is defined in theme-layouts.css (.desk-dashboard.layout-tide). */
+
+[data-theme='tide'] .desk-glow {
+  display: none;
+}
+
+[data-theme='tide'] .desk-topbar {
+  border: 1px dashed rgb(232 220 200 / 0.28);
+  border-radius: 2px;
+  background: #050505;
+  padding: 22px 28px;
+}
+
+[data-theme='tide'] .desk-topbar-greeting {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 10px;
+  color: rgb(232 220 200 / 0.45);
+}
+
+[data-theme='tide'] .desk-topbar-time {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2.5rem;
+  letter-spacing: -0.02em;
+}
+
+[data-theme='tide'] .desk-topbar-search {
+  border-radius: 2px;
+  border: 1px dashed rgb(232 220 200 / 0.2);
+  background: transparent;
+}
+
+[data-theme='tide'] .desk-topbar-engine-active {
+  border: 1px solid var(--amber);
+  background: transparent;
+  color: var(--amber);
+}
+
+[data-theme='tide'] .glass {
+  border-style: dashed;
+  background: #050505;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+[data-theme='tide'] .widget-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 9px;
+}
+
+[data-theme='tide'] .widget-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+[data-theme='tide'] .intent-board-list {
+  border-style: dashed;
+  background: transparent;
+}
+
+[data-theme='tide'] .intent-row {
+  border-bottom: 1px dashed rgb(232 220 200 / 0.12);
+  border-radius: 0;
+}
+
+[data-theme='tide'] .intent-row-active {
+  background: rgb(232 220 200 / 0.06);
+  box-shadow: none;
+  border-inline-start: 2px solid var(--amber);
+}
+
+[data-theme='tide'] .intent-detail {
+  border: 1px dashed rgb(232 220 200 / 0.2);
+  border-radius: 2px;
+  background: rgb(232 220 200 / 0.03);
+}
+
+[data-theme='tide'] .desk-rail-widget {
+  padding: 18px 20px !important;
+}
+
+[data-theme='tide'] .desk-ornament-tide {
+  display: block;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52px;
+  object-fit: cover;
+  object-position: center bottom;
+  width: 100%;
+  opacity: 0.38;
+  mask-image: linear-gradient(to top, black 30%, transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-theme='tide'] .theme-picker-card {
+  border-style: dashed;
+  border-radius: 2px;
+}
+
+/* ——— Dunelight: dune glow, grain, pixel display, pill chrome ——— */
+[data-theme='dunelight'] {
+  --font-display: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-display-style: normal;
+  --foreground: #f5eef8;
+  --text-muted: rgb(245 238 248 / 0.5);
+  --desk-gap: 16px;
+  --desk-photo-opacity: 0.25;
+  --desk-photo-blend: screen;
+  --glass-solid: rgb(18 8 28 / 0.5);
+  --glass-blur: 20px;
+  --radius-glass: 28px;
+  --motion-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+}
+
+[data-theme='dunelight'] .desk-topbar {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin-inline: 0;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(12 6 20 / 0.72);
+  padding: 10px 16px 10px 20px;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'settings search';
+  gap: 10px;
+  box-shadow: 0 24px 60px rgb(80 20 100 / 0.25);
+}
+
+[data-theme='dunelight'] .desk-settings-trigger {
+  flex-shrink: 0;
+}
+
+[data-theme='dunelight'] .desk-topbar-clock {
+  display: none;
+}
+
+[data-theme='dunelight'] .desk-topbar-meta {
+  display: none;
+}
+
+[data-theme='dunelight'] .desk-topbar-search {
+  width: 100%;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  padding: 8px 14px;
+}
+
+[data-theme='dunelight'] .desk-topbar-engines .desk-topbar-engine {
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+
+[data-theme='dunelight'] .desk-topbar-time-dune {
+  display: block;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: rgb(240 171 252 / 0.85);
+  margin-bottom: 4px;
+}
+
+[data-theme='dunelight'] .widget-title {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-theme='dunelight'] .intent-board {
+  border-radius: 32px !important;
+  border: 1px solid rgb(255 255 255 / 0.1) !important;
+}
+
+[data-theme='dunelight'] .intent-filter-chip {
+  border-radius: 999px;
+}
+
+[data-theme='dunelight'] .desk-grain {
+  opacity: 0.55;
+}
+
+[data-theme='dunelight'] .desk-dune-aurora {
+  display: block;
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(80px);
+  opacity: 0.55;
+}
+
+[data-theme='dunelight'] .desk-dune-aurora-a {
+  background: radial-gradient(circle at 40% 45%, rgb(244 114 182 / 0.5), transparent 55%);
+}
+
+[data-theme='dunelight'] .desk-dune-aurora-b {
+  background: radial-gradient(circle at 65% 55%, rgb(192 132 252 / 0.45), transparent 50%);
+  mix-blend-mode: screen;
+}
+
+.desk-topbar-time-dune {
+  display: none;
+}
+
+.wallpaper-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wallpaper-tile {
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-glass);
+  padding: 0;
+  cursor: pointer;
+  background: rgb(0 0 0 / 0.25);
+  text-align: center;
+  color: inherit;
+}
+
+.wallpaper-tile-active {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 1px var(--amber);
+}
+
+.wallpaper-tile-label {
+  display: block;
+  padding: 4px 2px 6px;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+/* ——— Obsidian: charcoal HUD (teal accent, not legacy blue) ——— */
+[data-theme='obsidian'] {
+  --font-display: Vazirmatn, sans-serif;
+  --desk-gap: 14px;
+  --desk-photo-opacity: 0.35;
+  --glass-border: rgb(94 234 212 / 0.16);
+  --radius-glass: 4px;
+}
+
+[data-theme='obsidian'] .desk-topbar-time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Popup chrome per theme */
+[data-theme='slidecraft'] .popup-frame .glass {
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(4 12 18 / 0.55);
+}
+
+[data-theme='tide'] .popup-frame .glass {
+  border: 1px dashed rgb(232 220 200 / 0.28);
+  border-radius: 2px;
+  background: #050505;
+}
+
+[data-theme='dunelight'] .popup-frame .glass {
+  border-radius: 28px;
+  border: 1px solid rgb(240 171 252 / 0.2);
+}
+
+[data-theme='dunelight'] .popup-title {
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+}
+
+.popup-kicker {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.popup-lead {
+  margin: 4px 0 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-style: var(--font-display-style, normal);
+}
+
+.popup-helper {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+[data-theme='tide'] {
+  --text-muted: rgb(232 220 200 / 0.72);
+}
+
+[data-theme='tide'] .popup-frame {
+  background: #030303;
+}
+
+[data-theme='tide'] .popup-kicker,
+[data-theme='tide'] .popup-helper {
+  color: rgb(232 220 200 / 0.78);
+}
+
+[data-theme='tide'] .popup-lead {
+  color: #f0e6d4;
+}
+
+[data-theme='tide'] .popup-backdrop {
+  opacity: 0.35;
+}
+
+[data-theme='tide'] .field {
+  color: #e8dcc8;
+  background: rgb(232 220 200 / 0.06);
+  border-color: rgb(232 220 200 / 0.22);
+}
+
+[data-theme='tide'] .field::placeholder {
+  color: rgb(232 220 200 / 0.55);
+}
+
+html.popup-page,
+html.popup-page body {
+  width: fit-content;
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+  background: transparent;
+}
+
+html.popup-page #root {
+  width: auto;
+  min-height: 0;
+  display: block;
+}
+
+.popup-frame {
+  width: 400px;
+  min-height: 0;
+  padding: 10px;
+  box-sizing: border-box;
+}
