@@ -2,6 +2,8 @@ import { useState, useRef } from 'react'
 import { relativeAge } from '@/shared/format'
 import { saveNote } from '@/shared/storage'
 import { Sparkles, Shuffle, Check, ArrowUpLeft, Plus, Search, Settings2, Trash2 } from 'lucide-react'
+import { addTask, tasksForDay, toggleTask } from '@/shared/tasks'
+import type { DeskTask } from '@/shared/types'
 import { Favicon } from '@/components/Favicon'
 import { Glass, WidgetTitle } from '@/components/Glass'
 import { Button } from '@/components/ui/button'
@@ -19,7 +21,9 @@ import { greetingForHour, pad2, toFaDigits } from '@/shared/format'
 import { WALLPAPER_LABELS } from '@/shared/labels'
 import type { WallpaperId } from '@/shared/types'
 import {
+  formatJalaliDayKey,
   formatJalaliLong,
+  jalaliKey,
   jalaliMonthGrid,
   jalaliMonthName,
   toJalali,
@@ -443,9 +447,35 @@ export function ShortcutsWidget({
   )
 }
 
-export function CalendarWidget({ now }: { now: Date }) {
+export function CalendarWidget({
+  now,
+  tasks,
+  onTasks,
+}: {
+  now: Date
+  tasks: DeskTask[]
+  onTasks: (tasks: DeskTask[]) => void
+}) {
   const jalali = toJalali(now)
   const cells = jalaliMonthGrid(now)
+  const [selectedDay, setSelectedDay] = useState<number | null>(null)
+  const [draft, setDraft] = useState('')
+  const dueDay =
+    selectedDay === null ? null : jalaliKey({ year: jalali.year, month: jalali.month, day: selectedDay })
+  const dayTasks = dueDay ? tasksForDay(tasks, dueDay) : []
+
+  function closeDay() {
+    setSelectedDay(null)
+    setDraft('')
+  }
+
+  function saveDayTask() {
+    if (!dueDay) return
+    const next = addTask(tasks, draft, dueDay)
+    if (next === tasks) return
+    onTasks(next)
+    setDraft('')
+  }
 
   return (
     <Glass className="desk-rail-widget desk-rail-widget-compact calendar-widget" aria-labelledby="calendar-heading">
@@ -454,26 +484,98 @@ export function CalendarWidget({ now }: { now: Date }) {
         title={`${jalaliMonthName(jalali.month)} ${toFaDigits(jalali.year)}`}
         titleId="calendar-heading"
       />
+      <p className="calendar-hint">روی یک روز بزن تا برای همان تاریخ کار بنویسی.</p>
       <div className="calendar-weekdays grid grid-cols-7 gap-1 text-center text-[11px]" aria-hidden>
         {weekdayLabels().map((day) => (
           <span key={day}>{day}</span>
         ))}
       </div>
       <div className="mt-1 grid grid-cols-7 gap-1 text-center text-xs" role="grid" aria-label="روزهای ماه">
-        {cells.map((day, index) => (
-          <span
-            key={`${day ?? 'empty'}-${index}`}
-            className={cn(
-              'rounded-full py-1',
-              day === jalali.day ? 'accent-fill font-semibold' : 'text-white/85',
-            )}
-            aria-current={day === jalali.day ? 'date' : undefined}
-            aria-label={day ? `${toFaDigits(day)} ${jalaliMonthName(jalali.month)}` : undefined}
-          >
-            {day ? toFaDigits(day) : ''}
-          </span>
-        ))}
+        {cells.map((day, index) => {
+          if (!day) {
+            return <span key={`empty-${index}`} className="rounded-full py-1" />
+          }
+          const key = jalaliKey({ year: jalali.year, month: jalali.month, day })
+          const hasTasks = tasksForDay(tasks, key).some((task) => !task.done)
+          return (
+            <button
+              key={key}
+              type="button"
+              className={cn(
+                'calendar-day rounded-full py-1',
+                day === jalali.day ? 'accent-fill font-semibold' : 'text-white/85',
+                hasTasks && 'has-task',
+              )}
+              aria-current={day === jalali.day ? 'date' : undefined}
+              aria-label={`${toFaDigits(day)} ${jalaliMonthName(jalali.month)}`}
+              onClick={() => {
+                setSelectedDay(day)
+                setDraft('')
+              }}
+            >
+              {toFaDigits(day)}
+            </button>
+          )
+        })}
       </div>
+      <Dialog
+        open={selectedDay !== null}
+        onOpenChange={(open) => {
+          if (!open) closeDay()
+        }}
+      >
+        <DialogContent className="border-white/10 bg-[color-mix(in_srgb,var(--desk-base)_85%,#173044)] text-white">
+          <DialogHeader>
+            <DialogTitle>
+              کار برای {selectedDay ? formatJalaliDayKey(dueDay ?? '') : ''}
+            </DialogTitle>
+            <DialogDescription className="text-white/60">
+              این کار در فهرست کارهای امروز با همین تاریخ ذخیره می‌شود.
+            </DialogDescription>
+          </DialogHeader>
+          {dayTasks.length > 0 ? (
+            <ul className="calendar-day-tasks">
+              {dayTasks.map((task) => (
+                <li key={task.id} className={cn('calendar-day-task', task.done && 'is-done')}>
+                  <button
+                    type="button"
+                    className="tasks-check"
+                    aria-pressed={task.done}
+                    aria-label={task.done ? `برگرداندن ${task.title}` : `انجام شد: ${task.title}`}
+                    onClick={() => onTasks(toggleTask(tasks, task.id))}
+                  >
+                    {task.done ? <Check className="size-3.5" /> : null}
+                  </button>
+                  <span>{task.title}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-xs leading-6 text-white/60">برای این روز هنوز کاری نیست.</p>
+          )}
+          <form
+            className="calendar-task-form"
+            onSubmit={(event) => {
+              event.preventDefault()
+              saveDayTask()
+            }}
+          >
+            <label className="sr-only" htmlFor="calendar-task-title">
+              عنوان کار
+            </label>
+            <Input
+              id="calendar-task-title"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="مثلاً تماس با پشتیبانی"
+              className="border-white/15 bg-white/8 text-white"
+            />
+            <Button type="submit" className="accent-fill hover:brightness-105" disabled={!draft.trim()}>
+              ذخیره کار
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </Glass>
   )
 }

@@ -31,6 +31,7 @@ export function sampleState(now = Date.now()): AppState {
     dailyQuest: null,
     shortcuts: DEFAULT_SHORTCUTS,
     clipboardItems: [],
+    tasks: [],
     cards: [
       ...[
         'youtube.com',

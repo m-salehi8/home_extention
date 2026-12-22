@@ -4,6 +4,7 @@ import { Fragment, memo } from 'react'
 import { ClipboardWidget } from '@/newtab/ClipboardWidget'
 import { IntentBoard, RememberWidget } from '@/newtab/IntentBoard'
 import { SectionNav } from '@/newtab/SectionNav'
+import { TasksWidget } from '@/newtab/TasksWidget'
 import { TotpPanel } from '@/newtab/TotpWidget'
 import {
   CalendarWidget,
@@ -28,6 +29,7 @@ export type DeskChromeProps = {
   onWallpaper: (wallpaperId: AppState['wallpaperId']) => void
   onShortcuts: (shortcuts: AppState['shortcuts']) => void
   onClipboard: (items: AppState['clipboardItems']) => void
+  onTasks: (tasks: AppState['tasks']) => void
   onCards: (cards: IntentCard[]) => Promise<boolean>
   onQuestOpen: () => void
   onQuestDone: () => void
@@ -60,10 +62,18 @@ function Rail({ side, ...props }: DeskChromeProps & { side: 'right' | 'left' }) 
     speed: <SpeedWidget />,
     memory: <MemoryWidget />,
     shortcuts: <ShortcutsWidget shortcuts={state.shortcuts} onChange={props.onShortcuts} />,
-    calendar: <CalendarWidget now={now} />,
+    calendar: <CalendarWidget now={now} tasks={state.tasks} onTasks={props.onTasks} />,
     remember: <RememberWidget cards={state.cards} now={now.getTime()} onOpen={props.onRememberOpen} />,
+    tasks: <TasksWidget tasks={state.tasks} onChange={props.onTasks} />,
     note: <DailyNoteWidget value={state.dailyNote} />,
-    clipboard: <ClipboardWidget items={state.clipboardItems} onChange={props.onClipboard} />,
+    clipboard: (
+      <ClipboardWidget
+        items={state.clipboardItems}
+        cards={state.cards}
+        onChange={props.onClipboard}
+        onSaveLink={async (card) => props.onCards([card, ...state.cards])}
+      />
+    ),
     codes: <TotpPanel state={state} />,
     quest: (
       <DailyQuestWidget

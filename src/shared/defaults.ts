@@ -20,6 +20,7 @@ export function emptyState(): AppState {
     cards: [],
     shortcuts: DEFAULT_SHORTCUTS,
     clipboardItems: [],
+    tasks: [],
     wallpaperId: 'ridge',
     uiThemeId: 'slidecraft',
     dailyNote: '',

@@ -167,9 +167,9 @@ test('old layouts gain both meters once, hidden meters stay hidden', async () =>
   const old = { left: ['codes'], right: ['note'], name: 'me' }
   const upgraded = upgradeDesk(old)
   assert.ok(validDesk(upgraded))
-  assert.equal(upgraded.version, 3)
+  assert.equal(upgraded.version, 4)
   assert.deepEqual(upgraded.left, ['speed', 'codes', 'clipboard'])
-  assert.deepEqual(upgraded.right, ['memory', 'note'])
+  assert.deepEqual(upgraded.right, ['memory', 'tasks', 'note'])
   assert.deepEqual(upgradeDesk({ ...upgraded, left: [] }).left, [])
 })
 test('clipboard capture dedupes, pins survive clear, and blank text is ignored', async () => {
@@ -191,6 +191,24 @@ test('clipboard capture dedupes, pins survive clear, and blank text is ignored',
   items = removeClipboardItem(items, items[0].id)
   assert.deepEqual(items, [])
   assert.deepEqual(captureClipboardItem([], '   '), [])
+})
+test('clipboard URL detection accepts a lone address and rejects mixed text', async () => {
+  const { clipboardItemUrl } = await import('../src/shared/clipboard.ts')
+  assert.equal(clipboardItemUrl('https://react.dev/learn'), 'https://react.dev/learn')
+  assert.equal(clipboardItemUrl('  github.com/vitejs/vite  '), 'https://github.com/vitejs/vite')
+  assert.equal(clipboardItemUrl('ببین https://react.dev/learn'), null)
+  assert.equal(clipboardItemUrl('سلام'), null)
+})
+test('today tasks stay separate, dated tasks keep their day, done items sort last', async () => {
+  const { addTask, doneTasks, openTasks, toggleTask, tasksForDay } = await import('../src/shared/tasks.ts')
+  let tasks = addTask([], 'خرید نان', null, 10)
+  tasks = addTask(tasks, 'تماس', '1404-10-02', 20)
+  assert.equal(openTasks(tasks).length, 2)
+  assert.equal(tasksForDay(tasks, '1404-10-02')[0].title, 'تماس')
+  tasks = toggleTask(tasks, tasks.find((task) => task.title === 'خرید نان').id)
+  assert.equal(openTasks(tasks).length, 1)
+  assert.equal(doneTasks(tasks)[0].title, 'خرید نان')
+  assert.equal(addTask(tasks, '   ').length, tasks.length)
 })
 test('download test rejects partial data and never transmits cookies', async (t) => {
   const { measureDownload } = await import('../src/shared/meters.ts')

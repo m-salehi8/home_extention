@@ -61,12 +61,21 @@ export type ClipboardItem = {
   createdAt: number
 }
 
+export type DeskTask = {
+  id: string
+  title: string
+  done: boolean
+  createdAt: number
+  dueDay: string | null
+}
+
 export type AppState = {
   desk?: import("./desk").Desk
   vault?: import("./vault").Sealed
   cards: IntentCard[]
   shortcuts: Shortcut[]
   clipboardItems: ClipboardItem[]
+  tasks: DeskTask[]
   wallpaperId: WallpaperId
   uiThemeId: UiThemeId
   dailyNote: string

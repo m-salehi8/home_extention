@@ -147,6 +147,9 @@ export function NewTabApp() {
         onClipboard={(clipboardItems) => {
           void update((current) => ({ ...current, clipboardItems }))
         }}
+        onTasks={(tasks) => {
+          void update((current) => ({ ...current, tasks }))
+        }}
         onCards={saveCards}
         onQuestOpen={() => questCard && openCard(questCard)}
         onQuestDone={() => questCard && markDone(questCard.id)}
