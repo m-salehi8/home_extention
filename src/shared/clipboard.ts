@@ -1,4 +1,5 @@
 import type { ClipboardItem } from '@/shared/types'
+import { normalizeHttpUrl } from '@/shared/urls'
 
 export const CLIPBOARD_LIMIT = 40
 export const CLIPBOARD_TEXT_LIMIT = 8000
@@ -9,6 +10,12 @@ export function createClipboardId(): string {
 
 export function normalizeClipboardText(text: string): string {
   return text.split('\0').join('').replace(/\r\n/g, '\n').trim().slice(0, CLIPBOARD_TEXT_LIMIT)
+}
+
+export function clipboardItemUrl(text: string): string | null {
+  const trimmed = normalizeClipboardText(text)
+  if (!trimmed || /\s/.test(trimmed)) return null
+  return normalizeHttpUrl(trimmed)
 }
 
 export function sortClipboardItems(items: ClipboardItem[]): ClipboardItem[] {

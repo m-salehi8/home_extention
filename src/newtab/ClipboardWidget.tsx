@@ -1,16 +1,21 @@
 import { useState } from 'react'
-import { ClipboardCopy, Copy, Pin, PinOff, Trash2 } from 'lucide-react'
+import { ClipboardCopy, Copy, Link2, Pin, PinOff, Trash2 } from 'lucide-react'
 import { Glass, WidgetTitle } from '@/components/Glass'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
+import { detectCardType } from '@/shared/detect'
+import { INTENT_LABELS } from '@/shared/labels'
 import {
   captureClipboardItem,
   clearClipboardItems,
+  clipboardItemUrl,
   removeClipboardItem,
   toggleClipboardPin,
 } from '@/shared/clipboard'
 import { relativeAge, toFaDigits } from '@/shared/format'
-import type { ClipboardItem } from '@/shared/types'
+import { createCardId } from '@/shared/storage'
+import { INTENTS, type ClipboardItem, type Intent, type IntentCard } from '@/shared/types'
+import { faviconForUrl, titleFromUrl } from '@/shared/urls'
 import { cn } from 'cn'
 
 const CAPTURE_HINT = 'با دکمهٔ برداشتن متن کلیپ‌بورد را می‌خوانم، یا همین‌جا بچسبان.'
@@ -54,14 +59,20 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 
 export function ClipboardWidget({
   items,
+  cards,
   onChange,
+  onSaveLink,
 }: {
   items: ClipboardItem[]
+  cards: IntentCard[]
   onChange: (items: ClipboardItem[]) => void
+  onSaveLink: (card: IntentCard) => Promise<boolean>
 }) {
   const [draft, setDraft] = useState('')
   const [status, setStatus] = useState<string | null>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [savingId, setSavingId] = useState<string | null>(null)
+  const [intent, setIntent] = useState<Intent | null>(null)
   const unpinnedCount = items.filter((item) => !item.pinned).length
 
   function capture(text: string) {
@@ -92,6 +103,37 @@ export function ClipboardWidget({
     } catch {
       setStatus('کپی دوباره ممکن نشد.')
     }
+  }
+
+  async function saveAsLink(url: string) {
+    if (cards.some((card) => card.url === url && card.status === 'inbox')) {
+      setStatus('این لینک از قبل در فهرست هست.')
+      setSavingId(null)
+      return
+    }
+    const card: IntentCard = {
+      id: createCardId(),
+      url,
+      title: titleFromUrl(url),
+      favicon: faviconForUrl(url),
+      type: detectCardType(url),
+      intent,
+      note: '',
+      excerpt: '',
+      description: '',
+      source: 'manual',
+      createdAt: Date.now(),
+      lastOpenedAt: null,
+      status: 'inbox',
+    }
+    const saved = await onSaveLink(card)
+    if (!saved) {
+      setStatus('ذخیره لینک انجام نشد.')
+      return
+    }
+    setSavingId(null)
+    setIntent(null)
+    setStatus('لینک با نیت ذخیره شد.')
   }
 
   return (
@@ -175,7 +217,10 @@ export function ClipboardWidget({
         </div>
       ) : (
         <ul className="clipboard-list">
-          {items.map((item) => (
+          {items.map((item) => {
+            const url = clipboardItemUrl(item.text)
+            const alreadySaved = Boolean(url && cards.some((card) => card.url === url && card.status === 'inbox'))
+            return (
             <li key={item.id} className={cn('clipboard-item', item.pinned && 'is-pinned')}>
               <p className="clipboard-item-text">{item.text}</p>
               <div className="clipboard-item-meta">
@@ -212,8 +257,66 @@ export function ClipboardWidget({
                 </div>
               </div>
               {copiedId === item.id ? <p className="clipboard-copied">کپی شد</p> : null}
+              {url ? (
+                <div className="clipboard-link-offer">
+                  {alreadySaved ? (
+                    <p>این آدرس از قبل ذخیره شده.</p>
+                  ) : savingId === item.id ? (
+                    <>
+                      <p>این متن یک لینک است. با چه نیتی نگهش داری؟</p>
+                      <div className="clipboard-intent-row" role="group" aria-label="نیت ذخیره لینک">
+                        {INTENTS.map((value) => (
+                          <button
+                            key={value}
+                            type="button"
+                            className="intent-chip"
+                            aria-pressed={intent === value}
+                            onClick={() => setIntent((current) => (current === value ? null : value))}
+                          >
+                            {INTENT_LABELS[value]}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="clipboard-link-actions">
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="rounded-full accent-fill hover:brightness-105"
+                          onClick={() => void saveAsLink(url)}
+                        >
+                          ذخیره لینک
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="rounded-full bg-white/12 text-white hover:bg-white/20"
+                          onClick={() => {
+                            setSavingId(null)
+                            setIntent(null)
+                          }}
+                        >
+                          بی‌خیال
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="clipboard-save-link"
+                      onClick={() => {
+                        setSavingId(item.id)
+                        setIntent(null)
+                      }}
+                    >
+                      <Link2 className="size-3.5" />
+                      ذخیره به‌عنوان لینک
+                    </button>
+                  )}
+                </div>
+              ) : null}
             </li>
-          ))}
+            )
+          })}
         </ul>
       )}
       {items.length > 0 ? (

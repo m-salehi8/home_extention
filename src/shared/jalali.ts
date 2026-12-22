@@ -1,4 +1,4 @@
-import { toFaDigits } from '@/shared/format'
+import { pad2, toFaDigits } from '@/shared/format'
 
 const MONTHS = [
   'فروردین',
@@ -105,9 +105,29 @@ export function jalaliMonthGrid(date: Date): Array<number | null> {
   return cells
 }
 
-function jalaliToDate(year: number, month: number, day: number): Date {
+export function jalaliToDate(year: number, month: number, day: number): Date {
   const gregorian = jalaliToGregorian(year, month, day)
   return new Date(gregorian.year, gregorian.month - 1, gregorian.day)
+}
+
+export function jalaliKey(date: JalaliDate): string {
+  return `${date.year}-${pad2(date.month)}-${pad2(date.day)}`
+}
+
+export function parseJalaliKey(value: string): JalaliDate | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return null
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  if (month < 1 || month > 12 || day < 1 || day > jalaliMonthLength(year, month)) return null
+  return { year, month, day }
+}
+
+export function formatJalaliDayKey(value: string): string {
+  const date = parseJalaliKey(value)
+  if (!date) return value
+  return `${toFaDigits(date.day)} ${jalaliMonthName(date.month)}`
 }
 
 function jalaliToGregorian(jy: number, jm: number, jd: number): {
