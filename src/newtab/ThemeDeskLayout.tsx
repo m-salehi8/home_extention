@@ -1,7 +1,8 @@
 import { SpeedWidget, MemoryWidget } from './Meters'
-import { upgradeDesk } from '@/shared/desk'
+import { sectionId, upgradeDesk, visibleWidgets } from '@/shared/desk'
 import { Fragment, memo } from 'react'
 import { IntentBoard, RememberWidget } from '@/newtab/IntentBoard'
+import { SectionNav } from '@/newtab/SectionNav'
 import { TotpPanel } from '@/newtab/TotpWidget'
 import {
   CalendarWidget,
@@ -36,7 +37,12 @@ export type DeskChromeProps = {
 const IntentMain = memo(
   function IntentMain({ state, error, onCards }: Pick<DeskChromeProps, 'state' | 'error' | 'onCards'>) {
     return (
-      <section className="desk-main">
+      <section
+        className="desk-main desk-section"
+        id={sectionId('links')}
+        tabIndex={-1}
+        aria-labelledby="links-heading"
+      >
         {error ? <p className="desk-inline-alert">{error}</p> : null}
         <IntentBoard cards={state.cards} onChange={onCards} />
       </section>
@@ -68,9 +74,14 @@ function Rail({ side, ...props }: DeskChromeProps & { side: 'right' | 'left' }) 
   }
   const ids = upgradeDesk(state.desk)[side]
   return (
-    <aside className={'desk-rail desk-rail-' + (side === 'right' ? 'start' : 'end')}>
+    <aside
+      className={'desk-rail desk-rail-' + (side === 'right' ? 'start' : 'end')}
+      aria-label={side === 'right' ? 'ستون راست' : 'ستون چپ'}
+    >
       {ids.map((id) => (
-        <Fragment key={id}>{panels[id]}</Fragment>
+        <div key={id} id={sectionId(id)} className="desk-section" tabIndex={-1}>
+          <Fragment>{panels[id]}</Fragment>
+        </div>
       ))}
     </aside>
   )
@@ -81,14 +92,17 @@ function TopBar(
 ) {
   const { now, state, isPreview, onSearchEngine, onOpenSettings } = props
   return (
-    <DeskTopBar
-      now={now}
-      streakCount={state.streakCount}
-      searchEngine={state.searchEngine}
-      previewLabel={isPreview ? 'پیش‌نمایش وب با دادهٔ نمونه' : null}
-      onSearchEngine={onSearchEngine}
-      onOpenSettings={onOpenSettings}
-    />
+    <>
+      <DeskTopBar
+        now={now}
+        streakCount={state.streakCount}
+        searchEngine={state.searchEngine}
+        previewLabel={isPreview ? 'پیش‌نمایش وب با دادهٔ نمونه' : null}
+        onSearchEngine={onSearchEngine}
+        onOpenSettings={onOpenSettings}
+      />
+      <SectionNav widgetIds={visibleWidgets(state.desk)} />
+    </>
   )
 }
 

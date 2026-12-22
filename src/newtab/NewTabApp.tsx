@@ -92,6 +92,9 @@ export function NewTabApp() {
 
   return (
     <div className="desk text-white">
+      <a className="skip-link" href="#section-links">
+        رفتن به لینک‌ها
+      </a>
       <div className="desk-wallpaper" aria-hidden />
       <div className="desk-wallpaper-photo" style={{ backgroundImage: `url("${photo}")` }} aria-hidden />
       <ThemeDecor />

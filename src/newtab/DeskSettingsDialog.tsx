@@ -42,11 +42,24 @@ export function DeskSettingsDialog({
           <DialogTitle>تنظیمات شب‌تاب</DialogTitle>
           <DialogDescription>ظاهر، جست‌وجو و پشتیبان‌گیری از اطلاعاتت.</DialogDescription>
         </DialogHeader>
+        <nav className="settings-jump" aria-label="بخش‌های تنظیمات">
+          <a href="#settings-layout">چیدمان</a>
+          <a href="#settings-theme">ظاهر</a>
+          <a href="#settings-wallpaper">پس‌زمینه</a>
+          <a href="#settings-search">جست‌وجو</a>
+          <a href="#settings-backup">پشتیبان</a>
+        </nav>
         <div className="desk-settings-sections">
           <Personalize desk={desk} onSave={onDesk} />
-          <ThemePickerWidget embedded themeId={themeId} onChange={onTheme} />
-          <WallpaperWidget embedded wallpaperId={wallpaperId} onChange={onWallpaper} />
-          <SearchEngineSettings engine={searchEngine} onEngine={onSearchEngine} />
+          <div id="settings-theme">
+            <ThemePickerWidget embedded themeId={themeId} onChange={onTheme} />
+          </div>
+          <div id="settings-wallpaper">
+            <WallpaperWidget embedded wallpaperId={wallpaperId} onChange={onWallpaper} />
+          </div>
+          <div id="settings-search">
+            <SearchEngineSettings engine={searchEngine} onEngine={onSearchEngine} />
+          </div>
           <Backup />
         </div>
       </DialogContent>
