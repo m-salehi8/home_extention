@@ -19,9 +19,11 @@ export function DeskSettingsDialog({
   onOpenChange,
   themeId,
   wallpaperId,
+  paletteId,
   searchEngine,
   onTheme,
   onWallpaper,
+  onPalette,
   onSearchEngine,
 }: {
   desk?: Desk
@@ -30,14 +32,16 @@ export function DeskSettingsDialog({
   onOpenChange: (open: boolean) => void
   themeId: UiThemeId
   wallpaperId: WallpaperId
+  paletteId: string
   searchEngine: SearchEngine
   onTheme: (id: UiThemeId) => void
   onWallpaper: (id: WallpaperId) => void
+  onPalette: (id: string) => void
   onSearchEngine: (engine: SearchEngine) => void
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="desk-settings-dialog max-h-[min(88vh,720px)] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="desk-settings-dialog max-h-[min(88vh,760px)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>تنظیمات شب‌تاب</DialogTitle>
           <DialogDescription>ظاهر، جست‌وجو و پشتیبان‌گیری از اطلاعاتت.</DialogDescription>
@@ -55,7 +59,13 @@ export function DeskSettingsDialog({
             <ThemePickerWidget embedded themeId={themeId} onChange={onTheme} />
           </div>
           <div id="settings-wallpaper">
-            <WallpaperWidget embedded wallpaperId={wallpaperId} onChange={onWallpaper} />
+            <WallpaperWidget
+              embedded
+              wallpaperId={wallpaperId}
+              paletteId={paletteId}
+              onChange={onWallpaper}
+              onPalette={onPalette}
+            />
           </div>
           <div id="settings-search">
             <SearchEngineSettings engine={searchEngine} onEngine={onSearchEngine} />

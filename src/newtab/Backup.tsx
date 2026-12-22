@@ -4,6 +4,11 @@ import { loadState, updateState } from '@/shared/storage'
 import { derive, seal, unseal } from '@/shared/vault'
 import { normalizeHttpUrl } from '@/shared/urls'
 import { CARD_STATUSES, CARD_TYPES, INTENTS, type AppState } from '@/shared/types'
+import {
+  isPaletteId,
+  normalizePaletteId,
+  normalizeWallpaperPalettes,
+} from '@/shared/palettes'
 import { isUiThemeId } from '@/shared/themes'
 import { isWallpaperId } from '@/shared/wallpapers'
 
@@ -19,6 +24,7 @@ function validate(value: unknown): AppState {
     typeof state.dailyNote !== 'string' ||
     !isUiThemeId(state.uiThemeId) ||
     !isWallpaperId(state.wallpaperId) ||
+    (state.paletteId !== undefined && !isPaletteId(state.wallpaperId, state.paletteId)) ||
     !['google', 'bing', 'duckduckgo'].includes(state.searchEngine) ||
     ![...state.cards, ...state.shortcuts].every(
       (item) =>
@@ -42,7 +48,12 @@ function validate(value: unknown): AppState {
         )))
   )
     throw new Error('Invalid backup')
-  return state
+  const wallpaperPalettes = normalizeWallpaperPalettes(state.wallpaperPalettes)
+  return {
+    ...state,
+    wallpaperPalettes,
+    paletteId: normalizePaletteId(state.wallpaperId, state.paletteId ?? wallpaperPalettes[state.wallpaperId]),
+  }
 }
 
 export function Backup() {

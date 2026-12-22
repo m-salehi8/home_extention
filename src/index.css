@@ -4,6 +4,7 @@
 @import "./theme-surfaces.css";
 @import "./theme-layouts.css";
 @import "./personal.css";
+@import "./palette.css";
 
 :root {
   color-scheme: dark;

@@ -22,6 +22,8 @@ export function emptyState(): AppState {
     clipboardItems: [],
     tasks: [],
     wallpaperId: 'misty-peaks',
+    paletteId: 'fog',
+    wallpaperPalettes: { 'misty-peaks': 'fog' },
     uiThemeId: 'slidecraft',
     dailyNote: '',
     searchEngine: 'google',

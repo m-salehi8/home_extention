@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react'
 import { CheckCircle2, Loader2 } from 'lucide-react'
 import { CaptureForm } from '@/components/CaptureForm'
 import { Glass } from '@/components/Glass'
+import { usePalette } from '@/hooks/usePalette'
 import { useUiTheme } from '@/hooks/useUiTheme'
 import { captureActivePage, type PageCapture } from '@/shared/capture'
 import { loadState, createCardId, updateState } from '@/shared/storage'
+import { normalizePaletteId } from '@/shared/palettes'
 import { normalizeThemeId, type UiThemeId } from '@/shared/themes'
+import { normalizeWallpaperId, type WallpaperId } from '@/shared/wallpapers'
 import type { CardDraft, IntentCard } from '@/shared/types'
 
 export function PopupApp() {
@@ -13,12 +16,20 @@ export function PopupApp() {
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [themeId, setThemeId] = useState<UiThemeId>('slidecraft')
+  const [wallpaperId, setWallpaperId] = useState<WallpaperId>('misty-peaks')
+  const [paletteId, setPaletteId] = useState('fog')
 
   useUiTheme(themeId)
+  usePalette(wallpaperId, paletteId)
 
   useEffect(() => {
     loadState()
-      .then((state) => setThemeId(normalizeThemeId(state.uiThemeId)))
+      .then((state) => {
+        const nextWallpaper = normalizeWallpaperId(state.wallpaperId)
+        setThemeId(normalizeThemeId(state.uiThemeId))
+        setWallpaperId(nextWallpaper)
+        setPaletteId(normalizePaletteId(nextWallpaper, state.paletteId))
+      })
       .catch(() => {})
   }, [])
 
