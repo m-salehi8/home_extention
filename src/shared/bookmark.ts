@@ -1,5 +1,5 @@
 import { detectCardType } from '@/shared/detect'
-import { createCardId, loadState, saveState } from '@/shared/storage'
+import { createCardId, updateState } from '@/shared/storage'
 import type { IntentCard } from '@/shared/types'
 import { faviconForUrl, normalizeHttpUrl, titleFromUrl } from '@/shared/urls'
 
@@ -11,36 +11,8 @@ export type BookmarkDetails = {
   excerpt?: string
 }
 
-function sameUrl(left: string, right: string): boolean {
-  return normalizeHttpUrl(left) === normalizeHttpUrl(right)
-}
-
-export async function ingestBookmark(details: BookmarkDetails): Promise<IntentCard | null> {
-  const url = normalizeHttpUrl(details.url)
-  if (!url) return null
-
-  const state = await loadState()
-  const existing = state.cards.find(
-    (card) => card.status === 'inbox' && sameUrl(card.url, url),
-  )
-
-  if (existing) {
-    const next: IntentCard = {
-      ...existing,
-      title: details.title.trim() || existing.title,
-      favicon: details.favicon || existing.favicon,
-      description: details.description?.trim() || existing.description,
-      excerpt: details.excerpt?.trim() || existing.excerpt,
-      source: existing.source === 'manual' ? existing.source : 'bookmark',
-    }
-    await saveState({
-      ...state,
-      cards: state.cards.map((card) => (card.id === existing.id ? next : card)),
-    })
-    return next
-  }
-
-  const card: IntentCard = {
+function makeCard(details: BookmarkDetails, url: string): IntentCard {
+  return {
     id: createCardId(),
     url,
     title: details.title.trim() || titleFromUrl(url),
@@ -55,9 +27,47 @@ export async function ingestBookmark(details: BookmarkDetails): Promise<IntentCa
     lastOpenedAt: null,
     status: 'inbox',
   }
+}
 
-  await saveState({ ...state, cards: [card, ...state.cards] })
-  return card
+export async function ingestBookmark(details: BookmarkDetails) {
+  const url = normalizeHttpUrl(details.url)
+  if (!url) return null
+  const state = await updateState((current) => {
+    const existing = current.cards.find((card) => card.status === 'inbox' && card.url === url)
+    if (!existing) return { ...current, cards: [makeCard(details, url), ...current.cards] }
+    if ((existing.description || !details.description) && (existing.excerpt || !details.excerpt))
+      return current
+    return {
+      ...current,
+      cards: current.cards.map((card) =>
+        card !== existing
+          ? card
+          : {
+              ...card,
+              description: card.description || details.description || '',
+              excerpt: card.excerpt || details.excerpt || '',
+            },
+      ),
+    }
+  })
+  return state.cards.find((card) => card.url === url && card.status === 'inbox') ?? null
+}
+
+export async function importBookmarks(items: { url?: string; title: string }[]) {
+  let count = 0
+  await updateState((current) => {
+    const known = new Set(current.cards.map((card) => card.url))
+    const added: IntentCard[] = []
+    for (const item of items) {
+      const url = normalizeHttpUrl(item.url ?? '')
+      if (!url || known.has(url)) continue
+      known.add(url)
+      added.push(makeCard({ url, title: item.title }, url))
+    }
+    count = added.length
+    return count ? { ...current, cards: [...added, ...current.cards] } : current
+  })
+  return count
 }
 
 export function flattenBookmarks(

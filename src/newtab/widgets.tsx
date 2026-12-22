@@ -1,5 +1,7 @@
-import { useState } from 'react'
-import { Plus, Search, Settings2, Trash2 } from 'lucide-react'
+import { useState, useRef } from 'react'
+import { relativeAge } from '@/shared/format'
+import { saveNote } from '@/shared/storage'
+import { Sparkles, Shuffle, Check, ArrowUpLeft, Plus, Search, Settings2, Trash2 } from 'lucide-react'
 import { Favicon } from '@/components/Favicon'
 import { Glass, WidgetTitle } from '@/components/Glass'
 import { Button } from '@/components/ui/button'
@@ -16,39 +18,35 @@ import { wallpaperUrl } from '@/shared/assets'
 import { greetingForHour, pad2, toFaDigits } from '@/shared/format'
 import { WALLPAPER_LABELS } from '@/shared/labels'
 import type { WallpaperId } from '@/shared/types'
-import { formatJalaliLong, jalaliMonthGrid, jalaliMonthName, toJalali, weekdayLabels } from '@/shared/jalali'
-import { SEARCH_LABELS, SEARCH_URLS } from '@/shared/labels'
 import {
-  THEME_BLURBS,
-  THEME_LABELS,
-  THEME_SWATCH,
-  UI_THEMES,
-  type UiThemeId,
-} from '@/shared/themes'
+  formatJalaliLong,
+  jalaliMonthGrid,
+  jalaliMonthName,
+  toJalali,
+  weekdayLabels,
+} from '@/shared/jalali'
+import { SEARCH_LABELS, SEARCH_URLS } from '@/shared/labels'
+import { THEME_BLURBS, THEME_LABELS, THEME_SWATCH, UI_THEMES, type UiThemeId } from '@/shared/themes'
 import { createShortcutId } from '@/shared/storage'
 import type { SearchEngine, Shortcut } from '@/shared/types'
 import { normalizeHttpUrl, titleFromUrl } from '@/shared/urls'
 import { cn } from 'cn'
 
-export function DeckHero({
-  now,
-  streakCount,
-}: {
-  now: Date
-  streakCount: number
-}) {
+export function DeckHero({ name, now, streakCount }: { name?: string; now: Date; streakCount: number }) {
   return (
     <div className="deck-hero" aria-hidden={false}>
-      <p className="deck-hero-eyebrow">{greetingForHour(now.getHours())}</p>
-      <h1 className="deck-hero-title">
+      <p className="deck-hero-eyebrow">
+        {greetingForHour(now.getHours())} {name}
+      </p>
+      <h1 dir="ltr" className="deck-hero-title">
         {toFaDigits(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}
       </h1>
       <p className="deck-hero-lead">{formatJalaliLong(now)}</p>
-      <p className="deck-hero-streak">
-        {streakCount > 0
-          ? `${toFaDigits(streakCount)} روز زنجیره — یک اسلاید دیگر از کارهای امروز`
-          : 'یک کارت تمام کن؛ نور گرم همان جایی که شروع می‌کنی'}
-      </p>
+      <div className="night-sign">
+        <img src="./favicon.svg" width="38" alt="" />
+        <strong>شب‌تاب</strong>
+      </div>
+      {streakCount > 0 && <p className="deck-hero-streak">{toFaDigits(streakCount)} روز پشت سر هم</p>}
     </div>
   )
 }
@@ -56,7 +54,7 @@ export function DeckHero({
 export function TideMasthead({ now }: { now: Date }) {
   return (
     <header className="tide-masthead">
-      <p className="tide-mast-eyebrow">یادم · دفتر لینک‌ها</p>
+      <p className="tide-mast-eyebrow">شب‌تاب · دفتر لینک‌ها</p>
       <h2 className="tide-mast-title">{formatJalaliLong(now)}</h2>
       <p className="tide-mast-rule" aria-hidden />
     </header>
@@ -65,12 +63,7 @@ export function TideMasthead({ now }: { now: Date }) {
 
 export function DeskSettingsTrigger({ onClick }: { onClick: () => void }) {
   return (
-    <button
-      type="button"
-      className="desk-settings-trigger"
-      onClick={onClick}
-      aria-haspopup="dialog"
-    >
+    <button type="button" className="desk-settings-trigger" onClick={onClick} aria-haspopup="dialog">
       <Settings2 className="size-4 shrink-0" aria-hidden />
       <span>تنظیمات</span>
     </button>
@@ -96,10 +89,7 @@ export function SearchEngineSettings({
             key={item}
             type="button"
             onClick={() => onEngine(item)}
-            className={cn(
-              'desk-topbar-engine',
-              engine === item && 'desk-topbar-engine-active',
-            )}
+            className={cn('desk-topbar-engine', engine === item && 'desk-topbar-engine-active')}
           >
             {SEARCH_LABELS[item]}
           </button>
@@ -131,12 +121,12 @@ export function DeskTopBar({
       <DeskSettingsTrigger onClick={onOpenSettings} />
       <div className="desk-topbar-clock">
         <p className="desk-topbar-greeting">{greetingForHour(now.getHours())}</p>
-        <p className="desk-topbar-time">{toFaDigits(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</p>
+        <p className="desk-topbar-time">
+          {toFaDigits(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}
+        </p>
         <p className="desk-topbar-date">{formatJalaliLong(now)}</p>
         <p className="desk-topbar-streak">
-          {streakCount > 0
-            ? `${toFaDigits(streakCount)} روز زنجیره`
-            : 'امروز یک کارت تمام کن'}
+          {streakCount > 0 ? `${toFaDigits(streakCount)} روز زنجیره` : 'امروز از یه لینک شروع کن'}
         </p>
       </div>
 
@@ -157,7 +147,7 @@ export function DeskTopBar({
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="جست‌وجو در وب..."
+          placeholder="جست‌وجو در وب…"
           className="h-9 flex-1 border-0 bg-transparent text-white shadow-none placeholder:text-white/40 focus-visible:ring-0"
         />
         <div className="desk-topbar-engines">
@@ -166,10 +156,7 @@ export function DeskTopBar({
               key={item}
               type="button"
               onClick={() => onSearchEngine(item)}
-              className={cn(
-                'desk-topbar-engine',
-                searchEngine === item && 'desk-topbar-engine-active',
-              )}
+              className={cn('desk-topbar-engine', searchEngine === item && 'desk-topbar-engine-active')}
             >
               {SEARCH_LABELS[item]}
             </button>
@@ -178,7 +165,7 @@ export function DeskTopBar({
       </form>
 
       <div className="desk-topbar-meta">
-        <p className="desk-topbar-brand">یادم</p>
+        <p className="desk-topbar-brand">شب‌تاب</p>
         {previewLabel ? <span className="desk-topbar-badge">{previewLabel}</span> : null}
       </div>
     </header>
@@ -195,9 +182,7 @@ export function ClockWidget({ now, streakCount }: { now: Date; streakCount: numb
         </p>
         <p className="mt-2 text-sm text-white/70">{formatJalaliLong(now)}</p>
         <p className="accent-text mt-2 text-xs">
-          {streakCount > 0
-            ? `${toFaDigits(streakCount)} روز است که حداقل یک کارت را تمام کرده‌ای`
-            : 'امروز اولین کارت را تمام کن تا زنجیره شروع شود'}
+          {streakCount > 0 ? `${toFaDigits(streakCount)} روز پشت سر هم` : 'امروز با یه لینک شروع کن'}
         </p>
       </div>
     </Glass>
@@ -263,9 +248,9 @@ export function ThemePickerWidget({
 }) {
   const body = (
     <>
-      <WidgetTitle eyebrow="ظاهر" title="تم رابط" />
+      <WidgetTitle eyebrow="ظاهر" title="حال و هوا" />
       <p className="mb-3 text-[11px] leading-5 text-white/55">
-        هر تم چیدمان، تایپ و فضا را عوض می‌کند؛ پس‌زمینهٔ عکس جدا تنظیم می‌شود.
+        یکی رو انتخاب کن و تغییرش رو همون لحظه ببین.
       </p>
       <div className="theme-picker">
         {UI_THEMES.map((id) => (
@@ -326,9 +311,7 @@ export function WallpaperWidget({
     return <section className="desk-settings-block wallpaper-widget-dune">{body}</section>
   }
   return (
-    <Glass className="desk-rail-widget desk-rail-widget-compact wallpaper-widget-dune">
-      {body}
-    </Glass>
+    <Glass className="desk-rail-widget desk-rail-widget-compact wallpaper-widget-dune">{body}</Glass>
   )
 }
 
@@ -348,7 +331,7 @@ export function ShortcutsWidget({
     <Glass className="desk-rail-widget">
       <WidgetTitle
         eyebrow="میانبر"
-        title="سایت‌های دم‌دست"
+        title="دم‌دست"
         action={
           <Button
             type="button"
@@ -362,7 +345,7 @@ export function ShortcutsWidget({
         }
       />
       {shortcuts.length === 0 ? (
-        <p className="text-sm text-white/60">هنوز میانبری نساخته‌ای.</p>
+        <p className="text-sm text-white/60">سایت‌های همیشگیت رو اینجا بذار.</p>
       ) : (
         <div className="shortcut-grid">
           {shortcuts.map((shortcut) => (
@@ -391,7 +374,7 @@ export function ShortcutsWidget({
           <DialogHeader>
             <DialogTitle>میانبر تازه</DialogTitle>
             <DialogDescription className="text-white/60">
-              نام و آدرس سایت را بنویس تا روی صفحه بماند.
+              اسم و آدرس سایتی رو که زیاد بهش سر می‌زنی بنویس.
             </DialogDescription>
           </DialogHeader>
           <Input
@@ -414,7 +397,7 @@ export function ShortcutsWidget({
             onClick={() => {
               const normalized = normalizeHttpUrl(url)
               if (!normalized) {
-                setError('آدرس معتبر وارد کنید.')
+                setError('آدرس سایت رو کامل بنویس.')
                 return
               }
               onChange([
@@ -473,81 +456,101 @@ export function CalendarWidget({ now }: { now: Date }) {
 
 export function DailyQuestWidget({
   questCard,
+  canShuffle,
   onOpen,
   onDone,
   onSkip,
 }: {
-  questCard: { id: string; title: string; note: string } | null
+  questCard: {
+    id: string
+    title: string
+    note: string
+    createdAt: number
+    lastOpenedAt: number | null
+  } | null
+  canShuffle: boolean
   onOpen: () => void
   onDone: () => void
   onSkip: () => void
 }) {
   return (
-    <Glass className="desk-rail-widget">
-      <WidgetTitle eyebrow="تمرکز" title="ماموریت امروز" />
+    <Glass className="desk-rail-widget fortune">
+      <h2>
+        <Sparkles size={18} />
+        فال لینک
+      </h2>
       {questCard ? (
-        <div className="space-y-3">
+        <>
           <button
-            type="button"
+            key={questCard.id}
+            className="fortune-link card-enter"
             onClick={onOpen}
-            className="w-full rounded-2xl bg-white/8 px-3 py-3 text-right transition hover:bg-white/14"
+            aria-live="polite"
           >
-            <p className="text-sm font-semibold text-white">{questCard.title}</p>
-            <p className="mt-1 text-xs leading-6 text-white/65">
-              {questCard.note || 'همین کارت را امروز تمام کن'}
-            </p>
+            <span>
+              {questCard.lastOpenedAt ? 'آخرین بازدید' : 'ذخیره‌شده'} ·{' '}
+              {relativeAge(questCard.lastOpenedAt ?? questCard.createdAt)}
+            </span>
+            <strong>
+              <bdi>{questCard.title}</bdi>
+              <ArrowUpLeft size={16} />
+            </strong>
+            <small>{questCard.note || 'یه نگاه دیگه بهش بنداز.'}</small>
           </button>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={onDone}
-              className="accent-fill rounded-full px-3 py-1.5 text-xs font-semibold hover:brightness-105"
-            >
+          <div className="fortune-actions">
+            {canShuffle && (
+              <button onClick={onSkip}>
+                <Shuffle size={15} />
+                یکی دیگه
+              </button>
+            )}
+            <button onClick={onDone}>
+              <Check size={15} />
               انجام شد
             </button>
-            <button
-              type="button"
-              onClick={onSkip}
-              className="rounded-full bg-white/10 px-3 py-1.5 text-xs text-white/80 hover:bg-white/15"
-            >
-              یکی دیگر
-            </button>
           </div>
-        </div>
+        </>
       ) : (
-        <p className="text-sm leading-7 text-white/65">کارتی برای ماموریت امروز نمانده.</p>
+        <p>یه لینک ذخیره کن تا برات فال بگیرم.</p>
       )}
     </Glass>
   )
 }
 
-export function DailyNoteWidget({
-  value,
-  onChange,
-}: {
-  value: string
-  onChange: (value: string) => void
-}) {
+export function DailyNoteWidget({ value }: { value: string }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+  const generation = useRef(0)
+  async function write(text: string) {
+    const token = ++generation.current
+    setDraft(text)
+    setFailed(false)
+    try {
+      await saveNote(text)
+      if (generation.current === token) setDraft(null)
+    } catch {
+      if (generation.current === token) setFailed(true)
+    }
+  }
   return (
     <Glass className="desk-rail-widget desk-rail-widget-note flex flex-col">
-      <WidgetTitle eyebrow="یادداشت" title="برای همین امروز" />
+      <WidgetTitle eyebrow="یادداشت" title="یادداشت من" />
+      {failed && draft !== null && (
+        <button className="text-xs text-amber-200" onClick={() => void write(draft)}>
+          ذخیره نشد، دوباره تلاش کن
+        </button>
+      )}
       <Textarea
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder="یک خط برای خودت بنویس..."
+        value={draft ?? value}
+        onChange={(event) => void write(event.target.value)}
+        placeholder="چی توی ذهنته؟"
         className="min-h-24 flex-1 rounded-2xl border-white/10 bg-white/8 text-white placeholder:text-white/45"
       />
     </Glass>
   )
 }
 
-export function StatusScreen({
-  title,
-  body,
-}: {
-  title: string
-  body: string
-}) {
+export function StatusScreen({ title, body }: { title: string; body: string }) {
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
       <Glass className="max-w-md text-center">

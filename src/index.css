@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@1,500;1,600&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "vazirmatn/Vazirmatn-Variable-font-face.css";
 @import "./theme-surfaces.css";
 @import "./theme-layouts.css";
+@import "./personal.css";
 
 :root {
   color-scheme: dark;
@@ -47,7 +47,7 @@
   --glow-b-color: rgb(80 140 120 / 0.18);
   --surface-muted: rgb(255 255 255 / 0.06);
   --text-muted: rgb(255 255 255 / 0.55);
-  --brand-font: inherit;
+  --brand-font-family: inherit;
   --brand-tracking: normal;
   --radius-glass: 24px;
   --motion-grain: none;
@@ -184,7 +184,7 @@ body {
 button,
 input,
 textarea {
-  font: inherit;
+  font-family: inherit;
 }
 
 .desk {
@@ -257,10 +257,6 @@ textarea {
   z-index: 1;
 }
 
-/* Laptop-only new tab layout (~1280px+). */
-html.newtab-page {
-  min-width: 1280px;
-}
 
 html.newtab-page body {
   min-height: 100vh;

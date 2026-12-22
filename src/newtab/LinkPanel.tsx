@@ -62,7 +62,7 @@ export function LinkPanel({
           <p className="kicker" style={{ marginTop: 6 }}>
             {visible.length > 0
               ? `${toFaDigits(visible.length)} لینک هنوز منتظر تواند`
-              : 'صف خلوت است، یک لینک تازه بچسبان'}
+              : 'صف خلوت است، یک لینک جدید بچسبان'}
           </p>
         </div>
         <div className="filters">
@@ -87,7 +87,7 @@ export function LinkPanel({
 
       <div className="actions">
         <button type="button" className="text-btn" onClick={() => setShowDone((value) => !value)}>
-          {showDone ? 'بازگشت به صف' : 'تمام‌شده‌ها'}
+          {showDone ? 'لینک‌های من' : 'تمام‌شده‌ها'}
         </button>
         <button
           type="button"

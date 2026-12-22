@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, Link2, Loader2 } from 'lucide-react'
+import { CheckCircle2, Loader2 } from 'lucide-react'
 import { CaptureForm } from '@/components/CaptureForm'
 import { Glass } from '@/components/Glass'
 import { useUiTheme } from '@/hooks/useUiTheme'
 import { captureActivePage, type PageCapture } from '@/shared/capture'
-import { loadState, createCardId, saveState } from '@/shared/storage'
+import { loadState, createCardId, updateState } from '@/shared/storage'
 import { normalizeThemeId, type UiThemeId } from '@/shared/themes'
 import type { CardDraft, IntentCard } from '@/shared/types'
 
@@ -29,7 +29,7 @@ export function PopupApp() {
   }, [])
 
   async function save(draft: CardDraft) {
-    const state = await loadState()
+
     const card: IntentCard = {
       id: createCardId(),
       url: draft.url,
@@ -45,7 +45,7 @@ export function PopupApp() {
       lastOpenedAt: null,
       status: 'inbox',
     }
-    await saveState({ ...state, cards: [card, ...state.cards] })
+    await updateState(state => ({ ...state, cards: [card, ...state.cards] }))
     setSaved(true)
   }
 
@@ -55,13 +55,13 @@ export function PopupApp() {
       <Glass className="!rounded-[24px] !p-4">
         <div className="mb-4 flex items-start gap-3">
           <span className="popup-icon grid size-10 place-items-center rounded-2xl">
-            <Link2 className="size-5" />
+            <img src="./favicon.svg" width="40" alt=""/>
           </span>
           <div>
-            <p className="popup-kicker">یادم</p>
-            <h1 className="popup-title popup-lead">این لینک برای چیست؟</h1>
+            <p className="popup-kicker">شب‌تاب</p>
+            <h1 className="popup-title popup-lead">برای بعد نگهش دار</h1>
             <p className="popup-helper">
-              نیت و یک یادداشت کوتاه تا بعداً دلیل باز کردنش را یادت بماند.
+              یه یادداشت کوتاه برای وقتی که برمی‌گردی بنویس.
             </p>
           </div>
         </div>
@@ -84,7 +84,7 @@ export function PopupApp() {
             <CheckCircle2 className="size-12 accent-text" />
             <div>
               <p className="text-base font-semibold">ذخیره شد</p>
-              <p className="mt-1 text-xs text-white/55">کارت در تب جدید یادم منتظر توست.</p>
+              <p className="mt-1 text-xs text-white/55">توی تب جدید، از بخش «لینک‌های من» پیداش می‌کنی.</p>
             </div>
           </div>
         ) : null}
@@ -101,7 +101,7 @@ export function PopupApp() {
               excerpt: capture.excerpt,
               type: capture.type,
             }}
-            submitLabel="افزودن به یادم"
+            submitLabel="افزودن به شب‌تاب"
             onSubmit={save}
           />
         ) : null}

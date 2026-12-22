@@ -15,6 +15,8 @@ export const DEFAULT_SHORTCUTS: Shortcut[] = [
 
 export function emptyState(): AppState {
   return {
+    vault: undefined,
+    desk: undefined,
     cards: [],
     shortcuts: DEFAULT_SHORTCUTS,
     wallpaperId: 'ridge',
@@ -22,7 +24,7 @@ export function emptyState(): AppState {
     dailyNote: '',
     searchEngine: 'google',
     totpAccounts: [],
-    codesHidden: false,
+    codesHidden: true,
     streakCount: 0,
     streakDay: '',
     dailyQuest: null,

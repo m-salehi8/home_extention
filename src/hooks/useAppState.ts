@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { loadState, saveState, subscribeState } from '@/shared/storage'
+import { loadState, updateState, subscribeState } from '@/shared/storage'
 import type { AppState } from '@/shared/types'
 
 export function useAppState() {
@@ -9,23 +9,28 @@ export function useAppState() {
 
   useEffect(() => {
     let active = true
+    let pending: Partial<AppState> = {}
+    let ready = false
+    const unsubscribe = subscribeState((patch) => {
+      if (!active) return
+      if (!ready) pending = { ...pending, ...patch }
+      else setState((current) => current && { ...current, ...patch })
+    })
     loadState()
       .then((loaded) => {
         if (!active) return
-        setState(loaded)
+        ready = true
+        setState({ ...loaded, ...pending })
+        pending = {}
         setError(null)
       })
       .catch(() => {
         if (!active) return
-        setError('خواندن کارت‌ها انجام نشد. صفحه را دوباره باز کنید.')
+        setError('لینک‌ها باز نشدن. صفحه رو دوباره بارگذاری کن.')
       })
       .finally(() => {
         if (active) setLoading(false)
       })
-
-    const unsubscribe = subscribeState((next) => {
-      if (active) setState(next)
-    })
 
     return () => {
       active = false
@@ -34,14 +39,14 @@ export function useAppState() {
   }, [])
 
   const update = useCallback(async (updater: (current: AppState) => AppState) => {
-    setState((current) => {
-      if (!current) return current
-      const next = updater(current)
-      void saveState(next).catch(() => {
-        setError('ذخیره تغییرات انجام نشد.')
-      })
-      return next
-    })
+    try {
+      await updateState(updater)
+      setError(null)
+      return true
+    } catch {
+      setError('ذخیره نشد. فضای مرورگر را بررسی کن و دوباره تلاش کن.')
+      return false
+    }
   }, [])
 
   return { state, error, loading, update, setError }

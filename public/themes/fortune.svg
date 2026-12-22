@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 118 105">
+<defs>
+<linearGradient id="a" x2=".3" y2="1"><stop stop-color="#8270c8"/><stop offset="1" stop-color="#302960"/></linearGradient>
+<linearGradient id="b" x2=".3" y2="1"><stop stop-color="#38497e"/><stop offset="1" stop-color="#101e42"/></linearGradient>
+<path id="star" d="M0-8 Q1-1 6 0 Q1 1 0 8 Q-1 1-6 0 Q-1-1 0-8" fill="#ffdf9f"/>
+</defs>
+<g transform="rotate(-22 52 80)">
+<rect x="34" y="19" width="47" height="72" rx="6" fill="url(#a)" stroke="#d4b1f9"/>
+<rect x="38" y="23" width="39" height="64" rx="4" fill="none" stroke="#e5ccff" stroke-width=".8"/>
+<circle cx="57" cy="54" r="14" fill="none" stroke="#f9e1ff"/><use href="#star" x="57" y="54"/>
+</g>
+<g transform="rotate(12 58 74)">
+<rect x="38" y="15" width="48" height="74" rx="6" fill="url(#b)" stroke="#ffdd8f" stroke-width="1.4"/>
+<rect x="42" y="19" width="40" height="66" rx="4" fill="none" stroke="#e1bb86" stroke-width=".7"/>
+<circle cx="62" cy="52" r="16" fill="none" stroke="#ffdd8f" stroke-dasharray="1 3"/>
+<path fill="#ffdd8f" d="M66 41a12 12 0 1 0 7 16 10 10 0 1 1-7-16"/>
+<use href="#star" transform="translate(67 48) scale(.65)"/>
+<use href="#star" x="62" y="28"/><use href="#star" x="62" y="76"/>
+</g>
+<use href="#star" x="19" y="21"/><use href="#star" x="99" y="57"/><use href="#star" x="16" y="80"/>
+<circle cx="31" cy="12" r="1.5" fill="white"/><circle cx="100" cy="39" r="1.5" fill="#fff1ac"/>
+</svg>

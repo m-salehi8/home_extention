@@ -15,12 +15,8 @@ export function normalizeHttpUrl(raw: string): string | null {
 }
 
 export function faviconForUrl(url: string): string {
-  try {
-    const host = new URL(url).hostname
-    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`
-  } catch {
-    return ''
-  }
+  if (typeof chrome === 'undefined' || !chrome.runtime?.id) return ''
+  return chrome.runtime.getURL('_favicon/?size=32&pageUrl=' + encodeURIComponent(url))
 }
 
 export function titleFromUrl(url: string): string {

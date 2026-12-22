@@ -1,36 +1,56 @@
+import { Ellipsis, Star } from 'lucide-react'
 import { Favicon } from '@/components/Favicon'
-import { intentLabel } from '@/shared/labels'
-import { hostFromUrl, relativeAge } from '@/shared/format'
+import { hostFromUrl } from '@/shared/format'
 import type { IntentCard } from '@/shared/types'
-import { cn } from 'cn'
 
 export function IntentListRow({
   card,
-  selected,
   onSelect,
+  onStar,
+  onVisit,
 }: {
   card: IntentCard
-  selected: boolean
   onSelect: () => void
+  onStar: () => void
+  onVisit: () => void
 }) {
   return (
-    <button
-      type="button"
-      className={cn('intent-row', selected && 'intent-row-active')}
-      aria-selected={selected}
-      onClick={onSelect}
-    >
-      <Favicon url={card.url} src={card.favicon} size={28} />
-      <span className="intent-row-body">
-        <span className="intent-row-title">{card.title}</span>
-        <span className="intent-row-sub" dir="ltr">
-          {card.note || hostFromUrl(card.url)}
+    <div className="intent-row compact-row" role="listitem">
+      <a
+        href={card.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={card.url}
+        onClick={onVisit}
+        onAuxClick={(e) => {
+          if (e.button === 1) onVisit()
+        }}
+      >
+        <Favicon url={card.url} size={23} />
+        <bdi className="row-name">{card.title}</bdi>
+        <span dir="ltr" className="row-domain">
+          {hostFromUrl(card.url)}
         </span>
-      </span>
-      <span className="intent-row-meta">
-        <span className="intent-row-intent">{intentLabel(card.intent)}</span>
-        <span className="intent-row-age">{relativeAge(card.createdAt)}</span>
-      </span>
-    </button>
+      </a>
+      <button
+        type="button"
+        className="star-action"
+        aria-pressed={!!card.starred}
+        aria-label={'ستاره برای ' + card.title}
+        title={card.starred ? 'برداشتن ستاره' : 'ستاره‌دار کردن'}
+        onClick={onStar}
+      >
+        <Star size={16} fill={card.starred ? 'currentColor' : 'none'} />
+      </button>
+      <button
+        className="row-more"
+        aria-label={'جزئیات ' + card.title}
+        title="جزئیات و ویرایش"
+        aria-haspopup="dialog"
+        onClick={onSelect}
+      >
+        <Ellipsis size={18} />
+      </button>
+    </div>
   )
 }

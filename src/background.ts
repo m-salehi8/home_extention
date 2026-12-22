@@ -1,35 +1,21 @@
-import { flattenBookmarks, ingestBookmark } from '@/shared/bookmark'
-import { readPageDetails } from '@/shared/capture'
+import { flattenBookmarks, ingestBookmark, importBookmarks } from '@/shared/bookmark'
 import { loadState, pendingIntentCount } from '@/shared/storage'
-import { faviconForUrl, normalizeHttpUrl } from '@/shared/urls'
+import { normalizeHttpUrl } from '@/shared/urls'
 
-async function refreshBadge() {
-  const state = await loadState()
-  const count = pendingIntentCount(state.cards)
+import { STORAGE_KEY } from '@/shared/defaults'
+import type { IntentCard } from '@/shared/types'
+
+async function refreshBadge(cards: IntentCard[]) {
+  const count = pendingIntentCount(cards)
   await chrome.action.setBadgeText({ text: count > 0 ? String(count) : '' })
   await chrome.action.setBadgeBackgroundColor({ color: '#c9844a' })
-}
-
-async function detailsForBookmark(url: string, title: string) {
-  const tabs = await chrome.tabs.query({})
-  const tab = tabs.find((item) => normalizeHttpUrl(item.url ?? '') === url)
-  const page = tab?.id ? await readPageDetails(tab.id) : null
-  return {
-    url,
-    title: page?.title || tab?.title || title,
-    favicon: tab?.favIconUrl || faviconForUrl(url),
-    description: page?.description ?? '',
-    excerpt: page?.excerpt ?? '',
-  }
 }
 
 chrome.bookmarks.onCreated.addListener(async (_id, bookmark) => {
   if (!bookmark.url) return
   const url = normalizeHttpUrl(bookmark.url)
   if (!url) return
-  const details = await detailsForBookmark(url, bookmark.title)
-  await ingestBookmark(details)
-  await refreshBadge()
+  await ingestBookmark({ url, title: bookmark.title })
 })
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -37,27 +23,21 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   void (async () => {
     const tree = await chrome.bookmarks.getTree()
     const bookmarks = flattenBookmarks(tree)
-    let imported = 0
-    for (const bookmark of bookmarks) {
-      if (!bookmark.url) continue
-      const card = await ingestBookmark({
-        url: bookmark.url,
-        title: bookmark.title,
-      })
-      if (card) imported += 1
-    }
-    await refreshBadge()
+    const imported = await importBookmarks(bookmarks)
     sendResponse({ imported })
-  })()
+  })().catch(() => sendResponse({ error: true }))
   return true
 })
 
-chrome.storage.onChanged.addListener((_changes, area) => {
-  if (area === 'local') void refreshBadge()
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes[STORAGE_KEY]) {
+    const value = changes[STORAGE_KEY].newValue as { cards?: IntentCard[] } | undefined
+    void refreshBadge(value?.cards ?? [])
+  }
 })
 
 chrome.runtime.onInstalled.addListener(() => {
-  void refreshBadge()
+  void loadState().then((state) => refreshBadge(state.cards))
 })
 
 chrome.commands.onCommand.addListener(async (command) => {
