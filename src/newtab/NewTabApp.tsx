@@ -144,6 +144,9 @@ export function NewTabApp() {
             shortcuts: reconcile(state.shortcuts, shortcuts, current.shortcuts),
           }))
         }}
+        onClipboard={(clipboardItems) => {
+          void update((current) => ({ ...current, clipboardItems }))
+        }}
         onCards={saveCards}
         onQuestOpen={() => questCard && openCard(questCard)}
         onQuestDone={() => questCard && markDone(questCard.id)}

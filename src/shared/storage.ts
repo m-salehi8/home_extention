@@ -1,3 +1,4 @@
+import { normalizeClipboardItems } from '@/shared/clipboard'
 import { emptyState, PREVIEW_STORAGE_KEY, STORAGE_KEY } from '@/shared/defaults'
 import { normalizeThemeId } from '@/shared/themes'
 import { sampleState } from '@/shared/sample'
@@ -33,6 +34,7 @@ function mergeState(value: unknown): AppState {
     ...value,
     cards: value.cards.map(normalizeCard),
     shortcuts: value.shortcuts,
+    clipboardItems: normalizeClipboardItems(value.clipboardItems),
     totpAccounts: Array.isArray(value.totpAccounts) ? value.totpAccounts : [],
     codesHidden: Boolean(value.codesHidden),
     streakCount: Number(value.streakCount) || 0,

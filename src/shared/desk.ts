@@ -7,14 +7,15 @@ export const widgets = {
   note: 'یادداشت',
   codes: 'کدهای ورود',
   quest: 'فال لینک',
+  clipboard: 'کلیپ‌بورد',
 }
 export type Widget = keyof typeof widgets
-export type Desk = { version?: 2; name: string; right: Widget[]; left: Widget[] }
+export type Desk = { version?: 2 | 3; name: string; right: Widget[]; left: Widget[] }
 export const defaultDesk: Desk = {
-  version: 2,
+  version: 3,
   name: '',
   right: ['shortcuts', 'memory', 'calendar', 'remember'],
-  left: ['speed', 'quest', 'note', 'codes'],
+  left: ['speed', 'quest', 'note', 'clipboard', 'codes'],
 }
 
 export function validDesk(desk: Desk) {
@@ -26,14 +27,25 @@ export function validDesk(desk: Desk) {
 
 // Preserve the order of existing custom panels on first upgrade.
 export function upgradeDesk(desk: Desk = defaultDesk): Desk {
-  if (desk.version === 2) return desk
-  const visible = new Set([...desk.left, ...desk.right])
-  return {
-    ...desk,
-    version: 2,
-    left: visible.has('speed') ? desk.left : ['speed', ...desk.left],
-    right: visible.has('memory') ? desk.right : ['memory', ...desk.right],
+  let next = desk
+  if (next.version !== 2 && next.version !== 3) {
+    const visible = new Set([...next.left, ...next.right])
+    next = {
+      ...next,
+      version: 2,
+      left: visible.has('speed') ? next.left : ['speed', ...next.left],
+      right: visible.has('memory') ? next.right : ['memory', ...next.right],
+    }
   }
+  if (next.version !== 3) {
+    const visible = new Set([...next.left, ...next.right])
+    next = {
+      ...next,
+      version: 3,
+      left: visible.has('clipboard') ? next.left : [...next.left, 'clipboard'],
+    }
+  }
+  return next
 }
 
 export function visibleWidgets(desk?: Desk): Widget[] {

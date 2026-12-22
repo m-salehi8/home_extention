@@ -30,6 +30,7 @@ export function sampleState(now = Date.now()): AppState {
     streakDay: yesterdayKey(),
     dailyQuest: null,
     shortcuts: DEFAULT_SHORTCUTS,
+    clipboardItems: [],
     cards: [
       ...[
         'youtube.com',
