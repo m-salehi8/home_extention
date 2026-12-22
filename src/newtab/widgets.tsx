@@ -31,6 +31,7 @@ import {
 } from '@/shared/jalali'
 import { SEARCH_LABELS, SEARCH_URLS } from '@/shared/labels'
 import { sectionId } from '@/shared/desk'
+import { palettesFor } from '@/shared/palettes'
 import { THEME_BLURBS, THEME_LABELS, THEME_SWATCH, UI_THEMES, type UiThemeId } from '@/shared/themes'
 import { createShortcutId } from '@/shared/storage'
 import type { SearchEngine, Shortcut } from '@/shared/types'
@@ -305,15 +306,53 @@ export function ThemePickerWidget({
   return <Glass className="desk-rail-widget theme-picker-widget">{body}</Glass>
 }
 
+export function PalettePicker({
+  wallpaperId,
+  paletteId,
+  onChange,
+}: {
+  wallpaperId: WallpaperId
+  paletteId: string
+  onChange: (id: string) => void
+}) {
+  const palettes = palettesFor(wallpaperId)
+  return (
+    <div className="palette-picker">
+      <p className="palette-picker-title">رنگ این پس‌زمینه</p>
+      <p className="palette-picker-hint">رنگ کارت، تأکید و خوانایی متن با همین انتخاب عوض می‌شود.</p>
+      <div className="palette-grid" role="group" aria-label="انتخاب رنگ پس‌زمینه">
+        {palettes.map((palette) => (
+          <button
+            key={palette.id}
+            type="button"
+            onClick={() => onChange(palette.id)}
+            className={cn('palette-tile', paletteId === palette.id && 'palette-tile-active')}
+            aria-pressed={paletteId === palette.id}
+            aria-label={palette.label}
+          >
+            <span className="palette-tile-swatch" style={{ background: palette.swatch }} />
+            <span className="palette-tile-name">{palette.label}</span>
+            <span className="palette-tile-blurb">{palette.blurb}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function WallpaperWidget({
   wallpaperId,
+  paletteId,
   onChange,
+  onPalette,
   embedded = false,
   hideTitle = false,
   hideHint = false,
 }: {
   wallpaperId: WallpaperId
+  paletteId: string
   onChange: (id: WallpaperId) => void
+  onPalette: (id: string) => void
   embedded?: boolean
   hideTitle?: boolean
   hideHint?: boolean
@@ -322,7 +361,9 @@ export function WallpaperWidget({
     <>
       {hideTitle ? null : <WidgetTitle eyebrow="عکس" title="پس‌زمینه" />}
       {hideHint ? null : (
-        <p className="wallpaper-picker-hint">یکی را انتخاب کن. کارت‌ها روی عکس خوانا می‌مانند.</p>
+        <p className="wallpaper-picker-hint">
+          یکی را انتخاب کن. بعد رنگ کارت و تأکید همان عکس را عوض کن.
+        </p>
       )}
       <div className="wallpaper-grid" role="group" aria-label="انتخاب پس‌زمینه">
         {WALLPAPERS.map((id) => (
@@ -335,13 +376,14 @@ export function WallpaperWidget({
             aria-label={WALLPAPER_LABELS[id]}
           >
             <span
-              className="wallpaper block h-20"
+              className="wallpaper block h-14"
               style={{ backgroundImage: `url("${wallpaperUrl(id)}")` }}
             />
             <span className="wallpaper-tile-label">{WALLPAPER_LABELS[id]}</span>
           </button>
         ))}
       </div>
+      <PalettePicker wallpaperId={wallpaperId} paletteId={paletteId} onChange={onPalette} />
     </>
   )
   if (embedded) {

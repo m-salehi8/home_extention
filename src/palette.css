@@ -1,0 +1,151 @@
+/* Per-wallpaper color palettes: card fill, accent, and text contrast. */
+html[data-palette] {
+  --amber: var(--palette-accent);
+  --amber-ink: var(--palette-accent-ink);
+  --foreground: var(--palette-text);
+  --text-muted: var(--palette-text-muted);
+  --glass-solid: var(--palette-card-solid);
+  --glass-border: var(--palette-card-border);
+  --card-foreground: var(--palette-text);
+  --popover-foreground: var(--palette-text);
+  color: var(--palette-text);
+}
+
+html[data-palette] .desk,
+html[data-palette] .popup-frame {
+  color: var(--palette-text);
+}
+
+html[data-palette] .desk-scrim,
+html[data-palette][data-wallpaper-kind='photo'] .desk-scrim,
+html[data-palette][data-wallpaper-kind='photo'][data-wallpaper] .desk-scrim {
+  display: block;
+  opacity: 1;
+  background: var(--palette-scrim);
+}
+
+html[data-palette][data-theme] .desk-dashboard :is(.glass, .intent-board, .desk-rail-widget, .desk-topbar, .desk-section-nav),
+html[data-palette][data-theme] .desk-topbar-search,
+html[data-palette] .glass,
+html[data-palette] .intent-board,
+html[data-palette] .desk-settings-dialog,
+html[data-palette] .popup-frame .glass {
+  background: var(--palette-card) !important;
+  border-color: var(--palette-card-border) !important;
+  color: var(--palette-text);
+}
+
+html[data-palette][data-theme] .desk-dashboard .intent-board-detail,
+html[data-palette][data-theme] .desk-dashboard .fortune.glass,
+html[data-palette][data-theme] .desk-dashboard .meter.glass {
+  background: var(--palette-card) !important;
+  border-color: var(--palette-card-border) !important;
+}
+
+html[data-palette] .widget-title,
+html[data-palette] .desk-topbar-time,
+html[data-palette] .deck-hero-title,
+html[data-palette] .clipboard-item-text,
+html[data-palette] .tasks-item-title {
+  color: var(--palette-text);
+}
+
+html[data-palette] .widget-eyebrow,
+html[data-palette] .row-domain,
+html[data-palette] .intent-row-sub,
+html[data-palette] .intent-board-count,
+html[data-palette] .dense-heading,
+html[data-palette] .clipboard-hint,
+html[data-palette] .clipboard-count,
+html[data-palette] .tasks-empty,
+html[data-palette] .calendar-hint,
+html[data-palette] .tasks-item-due,
+html[data-palette] .clipboard-item-meta,
+html[data-palette] .theme-picker-blurb,
+html[data-palette] .wallpaper-picker-hint,
+html[data-palette] .palette-picker-hint {
+  color: var(--palette-text-muted);
+}
+
+html[data-palette] .accent-fill {
+  background: var(--palette-accent);
+  color: var(--palette-accent-ink);
+}
+
+html[data-palette] .accent-text {
+  color: var(--palette-accent);
+}
+
+.palette-picker {
+  margin-top: 14px;
+}
+
+.palette-picker-title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.palette-picker-hint {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.wallpaper-picker-dialog .wallpaper-tile .wallpaper {
+  height: 3.25rem;
+}
+
+.palette-tile {
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 0;
+  cursor: pointer;
+  background: rgb(0 0 0 / 0.28);
+  text-align: right;
+  color: inherit;
+}
+
+.palette-tile-active {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 1px var(--amber);
+}
+
+.palette-tile-swatch {
+  display: block;
+  height: 36px;
+}
+
+.palette-tile-name {
+  display: block;
+  padding: 7px 8px 2px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.palette-tile-blurb {
+  display: block;
+  padding: 0 8px 8px;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+@media (max-width: 620px) {
+  .palette-tile-blurb {
+    display: none;
+  }
+
+  .palette-tile-name {
+    padding-bottom: 8px;
+    text-align: center;
+  }
+}

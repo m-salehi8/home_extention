@@ -1,6 +1,7 @@
 import { normalizeClipboardItems } from '@/shared/clipboard'
 import { emptyState, PREVIEW_STORAGE_KEY, STORAGE_KEY } from '@/shared/defaults'
 import { normalizeTasks } from '@/shared/tasks'
+import { normalizePaletteId, normalizeWallpaperPalettes } from '@/shared/palettes'
 import { normalizeThemeId } from '@/shared/themes'
 import { normalizeWallpaperId } from '@/shared/wallpapers'
 import { sampleState } from '@/shared/sample'
@@ -45,6 +46,12 @@ function mergeState(value: unknown): AppState {
     dailyQuest: value.dailyQuest ?? null,
     uiThemeId: normalizeThemeId(value.uiThemeId),
     wallpaperId: normalizeWallpaperId(value.wallpaperId),
+    wallpaperPalettes: normalizeWallpaperPalettes(value.wallpaperPalettes),
+    paletteId: normalizePaletteId(
+      normalizeWallpaperId(value.wallpaperId),
+      value.paletteId ??
+        normalizeWallpaperPalettes(value.wallpaperPalettes)[normalizeWallpaperId(value.wallpaperId)],
+    ),
   }
 }
 

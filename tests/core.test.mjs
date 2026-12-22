@@ -76,6 +76,39 @@ test('wallpaper ids include the photo set and unknown values fall back', async (
   assert.equal(isPhotoWallpaper('astronaut'), true)
   assert.equal(isPhotoWallpaper('ridge'), false)
 })
+test('each wallpaper offers readable color palettes', async () => {
+  const { WALLPAPERS } = await import('../src/shared/wallpapers.ts')
+  const {
+    WALLPAPER_PALETTES,
+    DEFAULT_PALETTE_IDS,
+    normalizePaletteId,
+    palettesFor,
+    paletteAfterWallpaperChange,
+  } = await import('../src/shared/palettes.ts')
+  const channel = (hex, start) => Number.parseInt(hex.slice(start, start + 2), 16) / 255
+  const linear = (value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+  const luminance = (hex) =>
+    0.2126 * linear(channel(hex, 1)) + 0.7152 * linear(channel(hex, 3)) + 0.0722 * linear(channel(hex, 5))
+  const contrast = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+    return (hi + 0.05) / (lo + 0.05)
+  }
+  for (const wallpaperId of WALLPAPERS) {
+    const palettes = palettesFor(wallpaperId)
+    assert.equal(palettes.length, 3)
+    assert.equal(WALLPAPER_PALETTES[wallpaperId].length, 3)
+    assert.equal(normalizePaletteId(wallpaperId, 'missing'), DEFAULT_PALETTE_IDS[wallpaperId])
+    assert.equal(
+      paletteAfterWallpaperChange(wallpaperId, { [wallpaperId]: palettes[1].id }),
+      palettes[1].id,
+    )
+    for (const palette of palettes) {
+      assert.equal(normalizePaletteId(wallpaperId, palette.id), palette.id)
+      assert.ok(contrast(palette.textHex, palette.cardHex) >= 4.5, palette.id + ' text')
+      assert.ok(contrast(palette.accent, palette.accentInk) >= 4.5, palette.id + ' accent')
+    }
+  }
+})
 test('layout validation prevents duplicate widgets', async () => {
   const { defaultDesk, validDesk } = await import('../src/shared/desk.ts')
   assert.ok(validDesk(defaultDesk))

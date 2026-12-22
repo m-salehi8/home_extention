@@ -76,6 +76,8 @@ export type AppState = {
   clipboardItems: ClipboardItem[]
   tasks: DeskTask[]
   wallpaperId: WallpaperId
+  paletteId: string
+  wallpaperPalettes?: Partial<Record<WallpaperId, string>>
   uiThemeId: UiThemeId
   dailyNote: string
   searchEngine: SearchEngine

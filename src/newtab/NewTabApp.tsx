@@ -6,9 +6,14 @@ import { WallpaperPickerDialog } from '@/newtab/WallpaperPickerDialog'
 import { StatusScreen } from '@/newtab/widgets'
 import { ThemeDecor } from '@/components/ThemeDecor'
 import { useAppState } from '@/hooks/useAppState'
+import { usePalette } from '@/hooks/usePalette'
 import { useUiTheme } from '@/hooks/useUiTheme'
 import { useWallpaper } from '@/hooks/useWallpaper'
 import { wallpaperUrl } from '@/shared/assets'
+import {
+  normalizePaletteId,
+  paletteAfterWallpaperChange,
+} from '@/shared/palettes'
 import { bumpStreak, drawLink, localDayKey, pickDailyQuest } from '@/shared/quest'
 import { isExtensionRuntime, reconcile } from '@/shared/storage'
 import type { UiThemeId } from '@/shared/themes'
@@ -61,6 +66,7 @@ export function NewTabApp() {
 
   useUiTheme(state?.uiThemeId ?? 'slidecraft')
   useWallpaper(state?.wallpaperId ?? 'misty-peaks')
+  usePalette(state?.wallpaperId ?? 'misty-peaks', state?.paletteId ?? 'fog')
 
   const questCard = state?.cards.find((card) => card.id === quest?.cardId) ?? null
 
@@ -114,12 +120,34 @@ export function NewTabApp() {
         onOpenChange={setSettingsOpen}
         themeId={state.uiThemeId}
         wallpaperId={state.wallpaperId}
+        paletteId={state.paletteId}
         searchEngine={state.searchEngine}
         onTheme={(uiThemeId) => {
           void update((current) => ({ ...current, uiThemeId }))
         }}
         onWallpaper={(wallpaperId) => {
-          void update((current) => ({ ...current, wallpaperId }))
+          void update((current) => {
+            const wallpaperPalettes = {
+              ...current.wallpaperPalettes,
+              [current.wallpaperId]: current.paletteId,
+            }
+            return {
+              ...current,
+              wallpaperId,
+              wallpaperPalettes,
+              paletteId: paletteAfterWallpaperChange(wallpaperId, wallpaperPalettes),
+            }
+          })
+        }}
+        onPalette={(paletteId) => {
+          void update((current) => {
+            const next = normalizePaletteId(current.wallpaperId, paletteId)
+            return {
+              ...current,
+              paletteId: next,
+              wallpaperPalettes: { ...current.wallpaperPalettes, [current.wallpaperId]: next },
+            }
+          })
         }}
         onSearchEngine={(searchEngine) => {
           void update((current) => ({ ...current, searchEngine }))
@@ -130,8 +158,30 @@ export function NewTabApp() {
         open={wallpaperOpen}
         onOpenChange={setWallpaperOpen}
         wallpaperId={state.wallpaperId}
+        paletteId={state.paletteId}
         onWallpaper={(wallpaperId) => {
-          void update((current) => ({ ...current, wallpaperId }))
+          void update((current) => {
+            const wallpaperPalettes = {
+              ...current.wallpaperPalettes,
+              [current.wallpaperId]: current.paletteId,
+            }
+            return {
+              ...current,
+              wallpaperId,
+              wallpaperPalettes,
+              paletteId: paletteAfterWallpaperChange(wallpaperId, wallpaperPalettes),
+            }
+          })
+        }}
+        onPalette={(paletteId) => {
+          void update((current) => {
+            const next = normalizePaletteId(current.wallpaperId, paletteId)
+            return {
+              ...current,
+              paletteId: next,
+              wallpaperPalettes: { ...current.wallpaperPalettes, [current.wallpaperId]: next },
+            }
+          })
         }}
       />
 
