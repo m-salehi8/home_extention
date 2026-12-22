@@ -2,17 +2,17 @@ export const UI_THEMES = ['slidecraft', 'tide', 'dunelight', 'obsidian'] as cons
 export type UiThemeId = (typeof UI_THEMES)[number]
 
 export const THEME_LABELS: Record<UiThemeId, string> = {
-  slidecraft: 'اسلایدکرافت',
+  slidecraft: 'شب البرز',
   tide: 'موج حکاکی',
   dunelight: 'دانه‌نور',
   obsidian: 'ابسیدین',
 }
 
 export const THEME_BLURBS: Record<UiThemeId, string> = {
-  slidecraft: 'جنگل شب و طلای ارائه — الهام از Slidecraft',
-  tide: 'سیاه و کرم حکاکی‌شده — الهام از Tide',
-  dunelight: 'شبح بنفش و صورتی — الهام از Dunelight',
-  obsidian: 'دکل شبانه آبی و شیشهٔ سرد',
+  slidecraft: 'ماه طلایی روی خط کوهستان',
+  tide: 'خطوط ظریف روی زمینهٔ تیره',
+  dunelight: 'بنفش و صورتی مثل شفق',
+  obsidian: 'آبی یخی روی شیشهٔ دودی',
 }
 
 export function isUiThemeId(value: unknown): value is UiThemeId {

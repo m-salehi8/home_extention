@@ -1,8 +1,7 @@
-import {
-  ThemePickerWidget,
-  WallpaperWidget,
-  SearchEngineSettings,
-} from '@/newtab/widgets'
+import { Personalize } from './Personalize'
+import type { Desk } from '@/shared/desk'
+import { Backup } from './Backup'
+import { ThemePickerWidget, WallpaperWidget, SearchEngineSettings } from '@/newtab/widgets'
 import {
   Dialog,
   DialogContent,
@@ -14,6 +13,8 @@ import type { UiThemeId } from '@/shared/themes'
 import type { SearchEngine, WallpaperId } from '@/shared/types'
 
 export function DeskSettingsDialog({
+  desk,
+  onDesk,
   open,
   onOpenChange,
   themeId,
@@ -23,6 +24,8 @@ export function DeskSettingsDialog({
   onWallpaper,
   onSearchEngine,
 }: {
+  desk?: Desk
+  onDesk: (value: Desk) => void
   open: boolean
   onOpenChange: (open: boolean) => void
   themeId: UiThemeId
@@ -36,15 +39,15 @@ export function DeskSettingsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="desk-settings-dialog max-h-[min(88vh,720px)] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>تنظیمات یادم</DialogTitle>
-          <DialogDescription>
-            تم رابط، پس‌زمینه و موتور پیش‌فرض جست‌وجو. با بستن این پنجره به دسک برمی‌گردی.
-          </DialogDescription>
+          <DialogTitle>تنظیمات شب‌تاب</DialogTitle>
+          <DialogDescription>ظاهر، جست‌وجو و پشتیبان‌گیری از اطلاعاتت.</DialogDescription>
         </DialogHeader>
         <div className="desk-settings-sections">
+          <Personalize desk={desk} onSave={onDesk} />
           <ThemePickerWidget embedded themeId={themeId} onChange={onTheme} />
           <WallpaperWidget embedded wallpaperId={wallpaperId} onChange={onWallpaper} />
           <SearchEngineSettings engine={searchEngine} onEngine={onSearchEngine} />
+          <Backup />
         </div>
       </DialogContent>
     </Dialog>

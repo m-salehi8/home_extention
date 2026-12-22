@@ -14,6 +14,7 @@ export type CardStatus = (typeof CARD_STATUSES)[number]
 export type CardSource = 'manual' | 'bookmark'
 
 export type IntentCard = {
+  starred?: boolean
   id: string
   url: string
   title: string
@@ -54,6 +55,8 @@ export type DailyQuest = {
 }
 
 export type AppState = {
+  desk?: import("./desk").Desk
+  vault?: import("./vault").Sealed
   cards: IntentCard[]
   shortcuts: Shortcut[]
   wallpaperId: WallpaperId
@@ -72,6 +75,6 @@ export type CardDraft = {
   title: string
   excerpt: string
   type: CardType
-  intent: Intent
+  intent: Intent | null
   note: string
 }

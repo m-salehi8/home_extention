@@ -40,6 +40,8 @@ export function parseTotpInput(raw: string): {
     if (url.protocol !== 'otpauth:' || url.host !== 'totp') {
       throw new Error('unsupported-otp')
     }
+    if ((url.searchParams.get('algorithm') || 'SHA1').toUpperCase() !== 'SHA1')
+      throw new Error('unsupported algorithm')
     const secret = url.searchParams.get('secret')
     if (!secret) throw new Error('invalid-secret')
     const label = decodeURIComponent(url.pathname.replace(/^\//, ''))
@@ -82,20 +84,13 @@ export async function generateTotp(
   view.setUint32(0, Math.floor(counter / 2 ** 32))
   view.setUint32(4, counter >>> 0)
 
-  const key = await crypto.subtle.importKey(
-    'raw',
-    keyBuffer,
-    { name: 'HMAC', hash: 'SHA-1' },
-    false,
-    ['sign'],
-  )
+  const key = await crypto.subtle.importKey('raw', keyBuffer, { name: 'HMAC', hash: 'SHA-1' }, false, [
+    'sign',
+  ])
   const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, message))
   const offset = mac[mac.length - 1] & 0x0f
   const binary =
-    ((mac[offset] & 0x7f) << 24) |
-    (mac[offset + 1] << 16) |
-    (mac[offset + 2] << 8) |
-    mac[offset + 3]
+    ((mac[offset] & 0x7f) << 24) | (mac[offset + 1] << 16) | (mac[offset + 2] << 8) | mac[offset + 3]
 
   return String(binary % 10 ** digits).padStart(digits, '0')
 }
@@ -108,12 +103,15 @@ export function createTotpId(): string {
   return `totp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-export function accountFromInput(
-  raw: string,
-  issuer: string,
-  account: string,
-): TotpAccount {
+export function accountFromInput(raw: string, issuer: string, account: string): TotpAccount {
   const parsed = parseTotpInput(raw)
+  if (
+    ![6, 8].includes(parsed.digits) ||
+    !Number.isSafeInteger(parsed.period) ||
+    parsed.period <= 0 ||
+    parsed.period > 86400
+  )
+    throw new Error('unsupported settings')
   base32Decode(parsed.secret)
   return {
     id: createTotpId(),

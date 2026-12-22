@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link2 } from 'lucide-react'
 import { detectCardType } from '@/shared/detect'
 import { INTENT_LABELS } from '@/shared/labels'
-import { INTENTS, type CardDraft, type Intent } from '@/shared/types'
+import { INTENTS, type CardDraft } from '@/shared/types'
 import { normalizeHttpUrl, titleFromUrl } from '@/shared/urls'
 
 const emptyDraft = (): CardDraft => ({
@@ -10,7 +10,7 @@ const emptyDraft = (): CardDraft => ({
   title: '',
   excerpt: '',
   type: 'other',
-  intent: 'try',
+  intent: null,
   note: '',
 })
 
@@ -37,7 +37,7 @@ export function CaptureForm({
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
     if (!normalized) {
-      setError('لینک معتبر وارد کنید.')
+      setError('آدرس کامل صفحه رو بنویس.')
       return
     }
     setBusy(true)
@@ -55,8 +55,12 @@ export function CaptureForm({
         setTitleTouched(false)
       }
       setError(null)
-    } catch {
-      setError('ذخیره انجام نشد.')
+    } catch (reason) {
+      setError(
+        reason instanceof Error && reason.message === 'stale card'
+          ? 'این لینک توی یه تب دیگه تغییر کرده یا پاک شده. متنت رو کپی کن و دوباره بازش کن.'
+          : 'ذخیره نشد. دوباره امتحان کن.',
+      )
     } finally {
       setBusy(false)
     }
@@ -64,7 +68,7 @@ export function CaptureForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      <label className="mb-2 block text-[11px] text-white/55">آدرس لینک</label>
+      <label className="mb-2 block text-[11px] text-white/55">آدرس صفحه</label>
       <div className="relative">
         <Link2 className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-white/35" />
         <input
@@ -84,7 +88,12 @@ export function CaptureForm({
           autoFocus={!initial?.url}
         />
       </div>
-      <div className={open ? 'composer open' : 'composer'}>
+      {!open && error && (
+        <p role="alert" className="text-amber-200">
+          {error}
+        </p>
+      )}
+      <div inert={!open} className={open ? 'composer open' : 'composer'}>
         <div className="composer-inner">
           <label className="mb-2 mt-3 block text-[11px] text-white/55">عنوان</label>
           <input
@@ -93,10 +102,10 @@ export function CaptureForm({
               setTitleTouched(true)
               patch({ title: event.target.value })
             }}
-            placeholder="برای خودت اسم بگذار"
+            placeholder="اسم این لینک رو چی بذاریم؟"
             className="field"
           />
-          <p className="mb-2 mt-3 text-[11px] text-white/55">نیت ذخیره</p>
+          <p className="mb-2 mt-3 text-[11px] text-white/55">برای چی نگهش می‌داری؟</p>
           <div className="flex flex-wrap gap-2">
             {INTENTS.map((intent) => (
               <button
@@ -104,7 +113,7 @@ export function CaptureForm({
                 type="button"
                 className="intent-chip"
                 aria-pressed={draft.intent === intent}
-                onClick={() => patch({ intent: intent as Intent })}
+                onClick={() => patch({ intent: draft.intent === intent ? null : intent })}
               >
                 {INTENT_LABELS[intent]}
               </button>
@@ -114,7 +123,7 @@ export function CaptureForm({
           <input
             value={draft.note}
             onChange={(event) => patch({ note: event.target.value })}
-            placeholder="وقتی برگشتی چرا بازش کنی؟"
+            placeholder="مثلاً از دقیقهٔ پنج ببینم"
             className="field"
           />
           {error ? (

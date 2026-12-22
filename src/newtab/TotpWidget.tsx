@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Copy, Eye, EyeOff, KeyRound, Plus, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Copy, KeyRound, Plus, X } from 'lucide-react'
 import { Glass, WidgetTitle } from '@/components/Glass'
 import { Button } from '@/components/ui/button'
 import { toFaDigits } from '@/shared/format'
@@ -7,38 +7,149 @@ import { accountFromInput, generateTotp, secondsRemaining } from '@/shared/totp'
 import type { TotpAccount } from '@/shared/types'
 import { cn } from 'cn'
 
-export function TotpPanel({
-  accounts,
-  hidden,
-  onHidden,
-  onChange,
-}: {
-  accounts: TotpAccount[]
-  hidden: boolean
-  onHidden: (hidden: boolean) => void
-  onChange: (accounts: TotpAccount[]) => void
-}) {
+import type { AppState } from '@/shared/types'
+import { derive, seal, unseal, type Unlock } from '@/shared/vault'
+import { updateState } from '@/shared/storage'
+
+type Session = { access: Unlock; accounts: TotpAccount[]; data: string }
+
+export function TotpPanel({ state }: { state: AppState }) {
+  const [session, setSession] = useState<Session | null>(null)
+  const [expanded, setExpanded] = useState(false)
+  const [hidden, setHidden] = useState(true)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const generation = useRef(0)
+  const box = state.vault
+  const active = session && session.data === box?.data ? session : null
+
+  function lock() {
+    generation.current++
+    setSession(null)
+    setHidden(true)
+    setExpanded(false)
+    setError('')
+  }
+
+  useEffect(() => {
+    const hide = () => {
+      if (document.hidden) lock()
+    }
+    const timer = window.setTimeout(lock, 120000)
+    document.addEventListener('visibilitychange', hide)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', hide)
+    }
+  }, [session, expanded])
+
+  async function save(accounts: TotpAccount[], access: Unlock, attempt = generation.current) {
+    const vault = await seal(accounts, access, 'accounts')
+    await updateState((current) => {
+      if (current.vault?.data !== box?.data) throw new Error('Changed in another tab')
+      return { ...current, vault, totpAccounts: [], codesHidden: true }
+    })
+    if (!document.hidden && generation.current === attempt)
+      setSession({ access, accounts, data: vault.data })
+  }
+
   return (
     <Glass className="desk-rail-widget">
       <WidgetTitle
-        eyebrow="امنیت"
-        title="کدهای ۲FA"
+        title="کدهای ورود"
         action={
-          <div className="flex gap-1">
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              className="rounded-full text-white/70 hover:bg-white/10 hover:text-white"
-              onClick={() => onHidden(!hidden)}
-              aria-label={hidden ? 'نمایش کدها' : 'پنهان کردن کدها'}
-            >
-              {hidden ? <Eye /> : <EyeOff />}
-            </Button>
-          </div>
+          <button
+            className="intent-chip"
+            onClick={() => (active || expanded ? lock() : setExpanded(true))}
+          >
+            <KeyRound size={14} /> {active ? 'قفل' : expanded ? 'بستن' : box ? 'باز کردن' : 'راه‌اندازی'}
+          </button>
         }
       />
-      <TotpWidget accounts={accounts} hidden={hidden} onHidden={onHidden} onChange={onChange} />
+      {active ? (
+        <TotpWidget
+          accounts={active.accounts}
+          hidden={hidden}
+          onHidden={setHidden}
+          onChange={async (accounts) => {
+            try {
+              await save(accounts, active.access)
+              setError('')
+              return true
+            } catch {
+              setError('ذخیره نشد. دوباره قفل را باز کن.')
+              return false
+            }
+          }}
+        />
+      ) : (
+        <>
+          <p className="text-xs leading-6 text-white/70">
+            {box
+              ? 'با تغییر تب یا بعد از دو دقیقه قفل می‌شود.'
+              : state.totpAccounts.length
+                ? 'حساب‌های قبلی هنوز رمزگذاری نشده‌اند. برای انتقالشان رمز بگذار.'
+                : 'برای کدهای دو‌مرحله‌ای یک رمز محلی بساز.'}
+          </p>
+          {expanded && (
+            <form
+              className="mt-2 space-y-2"
+              onSubmit={async (event) => {
+                event.preventDefault()
+                const attempt = generation.current
+                const form = new FormData(event.currentTarget)
+                const password = String(form.get('password'))
+                if (!box && password !== form.get('repeat')) return setError('رمزها یکسان نیستند.')
+                setBusy(true)
+                try {
+                  const access = await derive(password, box?.salt)
+                  if (box) {
+                    const accounts = (await unseal(box, access, 'accounts')) as TotpAccount[]
+                    if (!document.hidden && generation.current === attempt)
+                      setSession({ access, accounts, data: box.data })
+                  } else await save(state.totpAccounts, access, attempt)
+                  setError('')
+                } catch {
+                  setError(box ? 'رمز درست نیست یا اطلاعات آسیب دیده.' : 'ساخت قفل انجام نشد.')
+                } finally {
+                  setBusy(false)
+                }
+              }}
+            >
+              <input
+                className="field"
+                name="password"
+                type="password"
+                required
+                minLength={12}
+                placeholder="رمز شخصی"
+              />
+              {!box && (
+                <>
+                  <input
+                    className="field"
+                    name="repeat"
+                    type="password"
+                    required
+                    placeholder="تکرار رمز"
+                  />
+                  <p className="text-xs text-amber-100">
+                    حداقل ۱۲ کاراکتر. رمز قابل بازیابی نیست. کدهای بازیابی را جدا نگه دار.
+                  </p>
+                </>
+              )}
+              <button className="btn-primary" disabled={busy}>
+                {box ? 'باز کردن قفل' : 'ساخت قفل'}
+              </button>
+            </form>
+          )}
+        </>
+      )}
+      {error && (
+        <p role="alert" className="text-xs text-amber-100">
+          {error}
+        </p>
+      )}
     </Glass>
   )
 }
@@ -52,45 +163,50 @@ export function TotpWidget({
   accounts: TotpAccount[]
   hidden: boolean
   onHidden: (hidden: boolean) => void
-  onChange: (accounts: TotpAccount[]) => void
+  onChange: (accounts: TotpAccount[]) => Promise<boolean>
 }) {
   const [now, setNow] = useState(() => Date.now())
-  const [codes, setCodes] = useState<Record<string, string>>({})
+  const [codes, setCodes] = useState<Record<string, { code: string; expires: number }>>({})
   const [adding, setAdding] = useState(false)
   const [issuer, setIssuer] = useState('')
   const [account, setAccount] = useState('')
   const [secret, setSecret] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
-  const bucket = Math.floor(now / 1000 / 30)
 
   useEffect(() => {
+    if (hidden || !accounts.length) return
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(timer)
-  }, [])
+  }, [hidden, accounts])
 
   useEffect(() => {
+    if (hidden || !accounts.length) return
     let active = true
-    Promise.all(
-      accounts.map(async (item) => {
-        try {
-          const code = await generateTotp(item.secret, {
-            digits: item.digits,
-            period: item.period,
-            timestamp: now,
-          })
-          return [item.id, code] as const
-        } catch {
-          return [item.id, '------'] as const
-        }
-      }),
-    ).then((entries) => {
-      if (active) setCodes(Object.fromEntries(entries))
-    })
+    const timers: number[] = []
+    // Different accounts may roll over at different intervals.
+    async function refresh(item: TotpAccount, index: number) {
+      const timestamp = Date.now()
+      const period = item.period * 1000
+      const expires = (Math.floor(timestamp / period) + 1) * period
+      const code = await generateTotp(item.secret, {
+        digits: item.digits,
+        period: item.period,
+        timestamp,
+      }).catch(() => '------')
+      if (!active) return
+      setCodes((previous) => ({ ...previous, [item.id]: { code, expires } }))
+      timers[index] = window.setTimeout(
+        () => void refresh(item, index),
+        Math.max(1, expires - Date.now()),
+      )
+    }
+    accounts.forEach((item, index) => void refresh(item, index))
     return () => {
       active = false
+      timers.forEach((timer) => window.clearTimeout(timer))
     }
-  }, [accounts, bucket, now])
+  }, [accounts, hidden])
 
   return (
     <div>
@@ -107,7 +223,10 @@ export function TotpWidget({
         <button
           type="button"
           className="text-xs text-white/55 hover:text-white"
-          onClick={() => onHidden(!hidden)}
+          onClick={() => {
+            setNow(Date.now())
+            onHidden(!hidden)
+          }}
         >
           {hidden ? 'نمایش کدها' : 'پنهان‌سازی'}
         </button>
@@ -139,9 +258,9 @@ export function TotpWidget({
           <button
             type="button"
             className="btn-primary !mt-2"
-            onClick={() => {
+            onClick={async () => {
               try {
-                onChange([...accounts, accountFromInput(secret, issuer, account)])
+                if (!(await onChange([...accounts, accountFromInput(secret, issuer, account)]))) return
                 setIssuer('')
                 setAccount('')
                 setSecret('')
@@ -160,14 +279,20 @@ export function TotpWidget({
       {accounts.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/15 px-4 py-6 text-center">
           <KeyRound className="mx-auto mb-2 size-6 text-white/35" />
-          <p className="text-sm text-white/75">هنوز حسابی اضافه نکرده‌ای</p>
+          <p className="text-sm text-white/75">هنوز حسابی اضافه نکردی</p>
           <p className="mt-1 text-xs text-white/50">کلید ۲FA فقط روی همین مرورگر می‌ماند.</p>
         </div>
       ) : null}
 
+      {copiedId === 'failed' && (
+        <p role="alert" className="text-xs text-amber-200">
+          دسترسی به کلیپ‌بورد ممکن نشد.
+        </p>
+      )}
       <div className="space-y-1">
         {accounts.map((item) => {
-          const code = codes[item.id] ?? '······'
+          const entry = codes[item.id]
+          const code = entry && entry.expires > now ? entry.code : '······'
           const invalid = code.includes('-') || code.includes('·')
           return (
             <div
@@ -180,14 +305,45 @@ export function TotpWidget({
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-white">{item.issuer}</p>
                 <p className="truncate text-xs text-white/55">{item.account}</p>
+                <button
+                  className="text-xs text-white/60"
+                  onClick={() => {
+                    const name = window.prompt('نام سرویس', item.issuer)?.trim()
+                    if (!name) return
+                    const label = window.prompt('نام حساب', item.account)?.trim()
+                    if (label)
+                      void onChange(
+                        accounts.map((a) =>
+                          a.id === item.id ? { ...a, issuer: name, account: label } : a,
+                        ),
+                      )
+                  }}
+                >
+                  ویرایش
+                </button>
+                <button
+                  className="mx-2 text-xs text-red-200"
+                  onClick={() => {
+                    if (window.confirm('کد بازیابی داری؟ حذف این حساب برگشت‌پذیر نیست.'))
+                      void onChange(accounts.filter((a) => a.id !== item.id))
+                  }}
+                >
+                  حذف
+                </button>
               </div>
               <button
                 type="button"
                 className="shrink-0 text-left"
                 disabled={hidden || invalid}
                 onClick={async () => {
-                  if (hidden || invalid) return
-                  await navigator.clipboard.writeText(code.replace(/\s/g, ''))
+                  if (hidden || invalid || !entry || Date.now() >= entry.expires) return
+                  try {
+                    await navigator.clipboard.writeText(code)
+                  } catch {
+                    setCopiedId('failed')
+                    window.setTimeout(() => setCopiedId(null), 1400)
+                    return
+                  }
                   setCopiedId(item.id)
                   window.setTimeout(() => setCopiedId(null), 1400)
                 }}
