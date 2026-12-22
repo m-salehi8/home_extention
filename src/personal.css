@@ -94,9 +94,12 @@ html[data-theme='slidecraft'] .layout-slidecraft .desk-topbar {
   padding: 0;
   margin: 0 0 8px;
 }
-html[data-theme='slidecraft'] .desk-settings-trigger {
+html[data-theme='slidecraft'] .desk-topbar-actions {
   position: absolute;
   left: 10px;
+}
+html[data-theme='slidecraft'] .desk-settings-trigger,
+html[data-theme='slidecraft'] .desk-wallpaper-trigger {
   border-radius: 24px;
   background: #091a2c99;
 }
@@ -302,16 +305,21 @@ html[data-theme] .shortcut-grid a:hover {
     gap: 8px;
     padding: 6px;
   }
+  html[data-theme] .desk-dashboard .desk-topbar-actions {
+    order: 1;
+    width: 100%;
+  }
   html[data-theme] .desk-dashboard .desk-topbar-search {
+    order: 2;
     min-width: 0;
     width: 100%;
-    flex: 1;
+    flex: 1 1 100%;
   }
   html[data-theme] .desk-dashboard .desk-topbar-engines,
   html[data-theme] .deck-hero-streak {
     display: none;
   }
-  html[data-theme='slidecraft'] .desk-settings-trigger {
+  html[data-theme='slidecraft'] .desk-topbar-actions {
     position: static;
   }
   html[data-theme='slidecraft'] .desk-wallpaper {
@@ -1100,7 +1108,8 @@ html[data-theme] .filter-trigger,
 html[data-theme] .add-link {
   min-height: 36px;
 }
-html[data-theme] .desk-settings-trigger {
+html[data-theme] .desk-settings-trigger,
+html[data-theme] .desk-wallpaper-trigger {
   min-height: 38px;
   border-color: color-mix(in srgb, var(--amber) 35%, transparent);
 }
@@ -1355,4 +1364,113 @@ html[data-theme] .desk-settings-trigger {
 .calendar-task-form {
   display: grid;
   gap: 8px;
+}
+
+/* Photo wallpapers: visible scene, readable cards, calmer spacing */
+html[data-wallpaper-kind='photo'] .desk-wallpaper {
+  opacity: 0;
+}
+html[data-wallpaper-kind='photo'] .desk {
+  background: #071018;
+}
+html[data-wallpaper-kind='photo'] .desk-wallpaper-photo {
+  opacity: 1;
+  mix-blend-mode: normal;
+  filter: saturate(0.92) contrast(1.04);
+}
+html[data-wallpaper-kind='photo'] .desk-scrim {
+  display: block;
+  opacity: 1;
+  background:
+    linear-gradient(180deg, rgb(5 10 16 / 0.7) 0%, rgb(5 10 16 / 0.42) 26%, rgb(5 10 16 / 0.5) 68%, rgb(5 10 16 / 0.78) 100%);
+}
+html[data-wallpaper-kind='photo'][data-wallpaper='snow-ridge'] .desk-scrim {
+  background:
+    linear-gradient(180deg, rgb(6 10 16 / 0.82) 0%, rgb(6 10 16 / 0.5) 32%, rgb(6 10 16 / 0.58) 70%, rgb(6 10 16 / 0.82) 100%);
+}
+html[data-wallpaper-kind='photo'][data-wallpaper='astronaut'] .desk-scrim {
+  background:
+    linear-gradient(180deg, rgb(8 10 16 / 0.62) 0%, rgb(8 10 16 / 0.4) 40%, rgb(8 10 16 / 0.66) 100%);
+}
+html[data-wallpaper-kind='photo'] :is(.desk-glow, .desk-ornament-slidecraft, .desk-bokeh-slidecraft, .desk-dune-aurora) {
+  display: none;
+}
+html[data-wallpaper-kind='photo'] .deck-hero-title,
+html[data-wallpaper-kind='photo'] .deck-hero-lead,
+html[data-wallpaper-kind='photo'] .deck-hero-eyebrow,
+html[data-wallpaper-kind='photo'] .night-sign,
+html[data-wallpaper-kind='photo'] .tide-mast-title {
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.78);
+}
+html[data-theme][data-wallpaper-kind='photo'] .desk-dashboard :is(.glass, .intent-board, .desk-rail-widget, .desk-topbar, .desk-section-nav),
+html[data-theme][data-wallpaper-kind='photo'] .desk-topbar-search {
+  background: linear-gradient(150deg, rgb(14 24 40 / 0.94), rgb(8 14 26 / 0.97)) !important;
+  border-color: rgb(214 228 255 / 0.18) !important;
+  box-shadow:
+    0 16px 40px rgb(0 0 0 / 0.32),
+    inset 0 1px rgb(255 255 255 / 0.06);
+}
+html[data-theme='tide'][data-wallpaper-kind='photo'] .desk-dashboard :is(.glass, .intent-board, .desk-rail-widget, .desk-topbar) {
+  background: rgb(8 8 8 / 0.94) !important;
+  border-color: rgb(232 220 200 / 0.28) !important;
+}
+html[data-theme='dunelight'][data-wallpaper-kind='photo'] .desk-dashboard :is(.glass, .intent-board, .desk-rail-widget, .desk-topbar) {
+  background: rgb(16 8 26 / 0.94) !important;
+}
+html[data-theme='obsidian'][data-wallpaper-kind='photo'] .desk-dashboard :is(.glass, .intent-board, .desk-rail-widget, .desk-topbar) {
+  background: rgb(6 12 16 / 0.95) !important;
+}
+html[data-theme][data-wallpaper-kind='photo'] .desk-dashboard .intent-board-detail {
+  background: rgb(8 14 26 / 0.88);
+  border-color: rgb(214 228 255 / 0.16);
+}
+html[data-theme][data-wallpaper-kind='photo'] .desk-dashboard .fortune.glass {
+  background:
+    radial-gradient(ellipse at 15% 10%, rgb(118 97 181 / 0.42), transparent 62%),
+    linear-gradient(125deg, rgb(32 30 64 / 0.96), rgb(16 22 44 / 0.97)) !important;
+}
+html[data-theme][data-wallpaper-kind='photo'] .desk-dashboard .meter.glass {
+  background:
+    radial-gradient(ellipse at 12% 16%, color-mix(in srgb, var(--tint) 14%, transparent), transparent 60%),
+    linear-gradient(140deg, rgb(16 28 46 / 0.95), rgb(10 18 32 / 0.97)) !important;
+}
+html[data-theme] .desk-dashboard {
+  gap: 18px;
+}
+html[data-theme] .desk-dashboard .desk-rail {
+  gap: 18px;
+}
+html[data-theme] .desk-dashboard .desk-rail-widget {
+  padding: 18px !important;
+}
+html[data-theme] .row-domain,
+html[data-theme] .intent-row-sub,
+html[data-theme] .intent-board-count,
+html[data-theme] .dense-heading,
+html[data-theme] .clipboard-hint,
+html[data-theme] .clipboard-count,
+html[data-theme] .tasks-empty,
+html[data-theme] .calendar-hint,
+html[data-theme] .tasks-item-due,
+html[data-theme] .clipboard-item-meta {
+  color: rgb(214 226 242 / 0.86);
+}
+html[data-theme] .clipboard-item-text,
+html[data-theme] .tasks-item-title {
+  color: rgb(255 255 255 / 0.94);
+}
+.wallpaper-picker-dialog .wallpaper-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 620px) {
+  html[data-theme] .desk-dashboard {
+    gap: 14px;
+  }
+  .wallpaper-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-theme] .desk-wallpaper-trigger span,
+  html[data-theme] .desk-settings-trigger span {
+    font-size: 12px;
+  }
 }

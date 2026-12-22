@@ -2,6 +2,7 @@ import { normalizeClipboardItems } from '@/shared/clipboard'
 import { emptyState, PREVIEW_STORAGE_KEY, STORAGE_KEY } from '@/shared/defaults'
 import { normalizeTasks } from '@/shared/tasks'
 import { normalizeThemeId } from '@/shared/themes'
+import { normalizeWallpaperId } from '@/shared/wallpapers'
 import { sampleState } from '@/shared/sample'
 import type { AppState, IntentCard, Shortcut } from '@/shared/types'
 
@@ -43,6 +44,7 @@ function mergeState(value: unknown): AppState {
     streakDay: value.streakDay ?? '',
     dailyQuest: value.dailyQuest ?? null,
     uiThemeId: normalizeThemeId(value.uiThemeId),
+    wallpaperId: normalizeWallpaperId(value.wallpaperId),
   }
 }
 

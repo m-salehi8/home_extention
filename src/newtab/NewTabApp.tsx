@@ -2,10 +2,12 @@ import { upgradeDesk } from '@/shared/desk'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DeskSettingsDialog } from '@/newtab/DeskSettingsDialog'
 import { ThemeDeskLayout } from '@/newtab/ThemeDeskLayout'
+import { WallpaperPickerDialog } from '@/newtab/WallpaperPickerDialog'
 import { StatusScreen } from '@/newtab/widgets'
 import { ThemeDecor } from '@/components/ThemeDecor'
 import { useAppState } from '@/hooks/useAppState'
 import { useUiTheme } from '@/hooks/useUiTheme'
+import { useWallpaper } from '@/hooks/useWallpaper'
 import { wallpaperUrl } from '@/shared/assets'
 import { bumpStreak, drawLink, localDayKey, pickDailyQuest } from '@/shared/quest'
 import { isExtensionRuntime, reconcile } from '@/shared/storage'
@@ -16,6 +18,7 @@ export function NewTabApp() {
   const { state, error, loading, update } = useAppState()
   const [now, setNow] = useState(() => new Date())
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [wallpaperOpen, setWallpaperOpen] = useState(false)
   const isPreview = !isExtensionRuntime()
 
   useEffect(() => {
@@ -57,6 +60,7 @@ export function NewTabApp() {
   )
 
   useUiTheme(state?.uiThemeId ?? 'slidecraft')
+  useWallpaper(state?.wallpaperId ?? 'misty-peaks')
 
   const questCard = state?.cards.find((card) => card.id === quest?.cardId) ?? null
 
@@ -122,6 +126,15 @@ export function NewTabApp() {
         }}
       />
 
+      <WallpaperPickerDialog
+        open={wallpaperOpen}
+        onOpenChange={setWallpaperOpen}
+        wallpaperId={state.wallpaperId}
+        onWallpaper={(wallpaperId) => {
+          void update((current) => ({ ...current, wallpaperId }))
+        }}
+      />
+
       <ThemeDeskLayout
         now={now}
         state={state}
@@ -129,6 +142,7 @@ export function NewTabApp() {
         error={error}
         questCard={questCard}
         onOpenSettings={() => setSettingsOpen(true)}
+        onOpenWallpaper={() => setWallpaperOpen(true)}
         onSearchEngine={(searchEngine) => {
           void update((current) => ({ ...current, searchEngine }))
         }}

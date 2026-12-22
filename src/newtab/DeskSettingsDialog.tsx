@@ -37,7 +37,7 @@ export function DeskSettingsDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="desk-settings-dialog max-h-[min(88vh,720px)] overflow-y-auto sm:max-w-md">
+      <DialogContent className="desk-settings-dialog max-h-[min(88vh,720px)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>تنظیمات شب‌تاب</DialogTitle>
           <DialogDescription>ظاهر، جست‌وجو و پشتیبان‌گیری از اطلاعاتت.</DialogDescription>

@@ -1,6 +1,7 @@
 import type { UiThemeId } from '@/shared/themes'
+import type { WallpaperId } from '@/shared/wallpapers'
 
-export type { UiThemeId }
+export type { UiThemeId, WallpaperId }
 
 export const CARD_TYPES = ['product', 'tool', 'skill', 'repo', 'other'] as const
 export type CardType = (typeof CARD_TYPES)[number]
@@ -37,8 +38,6 @@ export type Shortcut = {
 }
 
 export type SearchEngine = 'google' | 'bing' | 'duckduckgo'
-
-export type WallpaperId = 'ridge' | 'dusk' | 'aurora'
 
 export type TotpAccount = {
   id: string

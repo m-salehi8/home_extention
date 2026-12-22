@@ -292,9 +292,16 @@ html.newtab-page body {
   padding: 14px 18px;
 }
 
-.desk-settings-trigger {
+.desk-topbar-actions {
   grid-area: settings;
   justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.desk-settings-trigger,
+.desk-wallpaper-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -310,7 +317,8 @@ html.newtab-page body {
   transition: background 160ms var(--ease);
 }
 
-.desk-settings-trigger:hover {
+.desk-settings-trigger:hover,
+.desk-wallpaper-trigger:hover {
   background: rgb(255 255 255 / 0.12);
 }
 

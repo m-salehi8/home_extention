@@ -21,7 +21,7 @@ export function emptyState(): AppState {
     shortcuts: DEFAULT_SHORTCUTS,
     clipboardItems: [],
     tasks: [],
-    wallpaperId: 'ridge',
+    wallpaperId: 'misty-peaks',
     uiThemeId: 'slidecraft',
     dailyNote: '',
     searchEngine: 'google',

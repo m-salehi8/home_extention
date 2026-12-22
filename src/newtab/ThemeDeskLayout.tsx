@@ -36,6 +36,7 @@ export type DeskChromeProps = {
   onQuestSkip: () => void
   onRememberOpen: (card: IntentCard) => void
   onOpenSettings: () => void
+  onOpenWallpaper: () => void
 }
 
 const IntentMain = memo(
@@ -101,9 +102,12 @@ function Rail({ side, ...props }: DeskChromeProps & { side: 'right' | 'left' }) 
 }
 
 function TopBar(
-  props: Pick<DeskChromeProps, 'now' | 'state' | 'isPreview' | 'onSearchEngine' | 'onOpenSettings'>,
+  props: Pick<
+    DeskChromeProps,
+    'now' | 'state' | 'isPreview' | 'onSearchEngine' | 'onOpenSettings' | 'onOpenWallpaper'
+  >,
 ) {
-  const { now, state, isPreview, onSearchEngine, onOpenSettings } = props
+  const { now, state, isPreview, onSearchEngine, onOpenSettings, onOpenWallpaper } = props
   return (
     <>
       <DeskTopBar
@@ -113,6 +117,7 @@ function TopBar(
         previewLabel={isPreview ? 'پیش‌نمایش وب با دادهٔ نمونه' : null}
         onSearchEngine={onSearchEngine}
         onOpenSettings={onOpenSettings}
+        onOpenWallpaper={onOpenWallpaper}
       />
       <SectionNav widgetIds={visibleWidgets(state.desk)} />
     </>

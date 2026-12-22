@@ -20,7 +20,7 @@ function card(
 
 export function sampleState(now = Date.now()): AppState {
   return {
-    wallpaperId: 'ridge',
+    wallpaperId: 'misty-peaks',
     uiThemeId: 'slidecraft',
     dailyNote: 'امشب مخزن کدی ذخیره‌شده را کلون کن و فقط README را بخوان.',
     searchEngine: 'google',
