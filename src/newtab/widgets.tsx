@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { relativeAge } from '@/shared/format'
 import { saveNote } from '@/shared/storage'
-import { Sparkles, Shuffle, Check, ArrowUpLeft, Plus, Search, Settings2, Trash2 } from 'lucide-react'
+import { Sparkles, Shuffle, Check, ArrowUpLeft, Plus, Search, Settings2, Trash2, ImageIcon } from 'lucide-react'
 import { addTask, tasksForDay, toggleTask } from '@/shared/tasks'
 import type { DeskTask } from '@/shared/types'
 import { Favicon } from '@/components/Favicon'
@@ -18,7 +18,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { wallpaperUrl } from '@/shared/assets'
 import { greetingForHour, pad2, toFaDigits } from '@/shared/format'
-import { WALLPAPER_LABELS } from '@/shared/labels'
+import { WALLPAPER_LABELS, WALLPAPERS } from '@/shared/wallpapers'
 import type { WallpaperId } from '@/shared/types'
 import {
   formatJalaliDayKey,
@@ -75,6 +75,15 @@ export function DeskSettingsTrigger({ onClick }: { onClick: () => void }) {
   )
 }
 
+export function DeskWallpaperTrigger({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="desk-wallpaper-trigger" onClick={onClick} aria-haspopup="dialog">
+      <ImageIcon className="size-4 shrink-0" aria-hidden />
+      <span>پس‌زمینه</span>
+    </button>
+  )
+}
+
 export function SearchEngineSettings({
   engine,
   onEngine,
@@ -112,6 +121,7 @@ export function DeskTopBar({
   previewLabel,
   onSearchEngine,
   onOpenSettings,
+  onOpenWallpaper,
 }: {
   now: Date
   streakCount: number
@@ -119,12 +129,16 @@ export function DeskTopBar({
   previewLabel: string | null
   onSearchEngine: (engine: SearchEngine) => void
   onOpenSettings: () => void
+  onOpenWallpaper: () => void
 }) {
   const [query, setQuery] = useState('')
 
   return (
     <header className="desk-topbar glass">
-      <DeskSettingsTrigger onClick={onOpenSettings} />
+      <div className="desk-topbar-actions">
+        <DeskSettingsTrigger onClick={onOpenSettings} />
+        <DeskWallpaperTrigger onClick={onOpenWallpaper} />
+      </div>
       <div className="desk-topbar-clock">
         <p className="desk-topbar-greeting">{greetingForHour(now.getHours())}</p>
         <p className="desk-topbar-time">
@@ -295,16 +309,23 @@ export function WallpaperWidget({
   wallpaperId,
   onChange,
   embedded = false,
+  hideTitle = false,
+  hideHint = false,
 }: {
   wallpaperId: WallpaperId
   onChange: (id: WallpaperId) => void
   embedded?: boolean
+  hideTitle?: boolean
+  hideHint?: boolean
 }) {
   const body = (
     <>
-      <WidgetTitle eyebrow="عکس" title="پس‌زمینه" />
-      <div className="wallpaper-grid">
-        {(Object.keys(WALLPAPER_LABELS) as WallpaperId[]).map((id) => (
+      {hideTitle ? null : <WidgetTitle eyebrow="عکس" title="پس‌زمینه" />}
+      {hideHint ? null : (
+        <p className="wallpaper-picker-hint">یکی را انتخاب کن. کارت‌ها روی عکس خوانا می‌مانند.</p>
+      )}
+      <div className="wallpaper-grid" role="group" aria-label="انتخاب پس‌زمینه">
+        {WALLPAPERS.map((id) => (
           <button
             key={id}
             type="button"
@@ -314,7 +335,7 @@ export function WallpaperWidget({
             aria-label={WALLPAPER_LABELS[id]}
           >
             <span
-              className="wallpaper block h-14"
+              className="wallpaper block h-20"
               style={{ backgroundImage: `url("${wallpaperUrl(id)}")` }}
             />
             <span className="wallpaper-tile-label">{WALLPAPER_LABELS[id]}</span>

@@ -228,7 +228,7 @@
   display: none;
 }
 
-.layout-tide .desk-settings-trigger {
+.layout-tide .desk-topbar-actions {
   grid-area: settings;
   grid-column: 1;
   justify-self: start;

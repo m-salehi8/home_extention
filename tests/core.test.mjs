@@ -64,6 +64,18 @@ test('RFC 6238 SHA1 published test vector', async () => {
     '94287082',
   )
 })
+test('wallpaper ids include the photo set and unknown values fall back', async () => {
+  const { WALLPAPERS, normalizeWallpaperId, isPhotoWallpaper } = await import('../src/shared/wallpapers.ts')
+  assert.deepEqual(
+    [...WALLPAPERS],
+    ['ridge', 'dusk', 'aurora', 'pier-rain', 'misty-peaks', 'line-mountains', 'snow-ridge', 'astronaut'],
+  )
+  assert.equal(normalizeWallpaperId('snow-ridge'), 'snow-ridge')
+  assert.equal(normalizeWallpaperId('ridge'), 'ridge')
+  assert.equal(normalizeWallpaperId('missing'), 'misty-peaks')
+  assert.equal(isPhotoWallpaper('astronaut'), true)
+  assert.equal(isPhotoWallpaper('ridge'), false)
+})
 test('layout validation prevents duplicate widgets', async () => {
   const { defaultDesk, validDesk } = await import('../src/shared/desk.ts')
   assert.ok(validDesk(defaultDesk))

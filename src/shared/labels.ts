@@ -1,4 +1,5 @@
-import type { CardType, Intent, SearchEngine, WallpaperId } from '@/shared/types'
+import type { CardType, Intent, SearchEngine } from '@/shared/types'
+export { WALLPAPER_LABELS } from '@/shared/wallpapers'
 
 export const TYPE_LABELS: Record<CardType, string> = {
   product: 'محصول',
@@ -34,12 +35,6 @@ export const SEARCH_LABELS: Record<SearchEngine, string> = {
   google: 'گوگل',
   bing: 'بینگ',
   duckduckgo: 'داک‌داک‌گو',
-}
-
-export const WALLPAPER_LABELS: Record<WallpaperId, string> = {
-  ridge: 'خط‌الرأس شب',
-  dusk: 'غروب کویر',
-  aurora: 'شفق قطبی',
 }
 
 export const SEARCH_URLS: Record<SearchEngine, string> = {

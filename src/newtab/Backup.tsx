@@ -5,6 +5,7 @@ import { derive, seal, unseal } from '@/shared/vault'
 import { normalizeHttpUrl } from '@/shared/urls'
 import { CARD_STATUSES, CARD_TYPES, INTENTS, type AppState } from '@/shared/types'
 import { isUiThemeId } from '@/shared/themes'
+import { isWallpaperId } from '@/shared/wallpapers'
 
 function validate(value: unknown): AppState {
   const state = value as AppState
@@ -17,7 +18,7 @@ function validate(value: unknown): AppState {
     state.totpAccounts.length ||
     typeof state.dailyNote !== 'string' ||
     !isUiThemeId(state.uiThemeId) ||
-    !['ridge', 'dusk', 'aurora'].includes(state.wallpaperId) ||
+    !isWallpaperId(state.wallpaperId) ||
     !['google', 'bing', 'duckduckgo'].includes(state.searchEngine) ||
     ![...state.cards, ...state.shortcuts].every(
       (item) =>
