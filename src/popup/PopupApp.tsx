@@ -55,7 +55,7 @@ export function PopupApp() {
       <Glass className="!rounded-[24px] !p-4">
         <div className="mb-4 flex items-start gap-3">
           <span className="popup-icon grid size-10 place-items-center rounded-2xl">
-            <img src="./favicon.svg" width="40" alt=""/>
+            <img src="./favicon.svg" width="40" alt="" />
           </span>
           <div>
             <p className="popup-kicker">شب‌تاب</p>

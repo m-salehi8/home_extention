@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { Link2 } from 'lucide-react'
 import { detectCardType } from '@/shared/detect'
 import { INTENT_LABELS } from '@/shared/labels'
@@ -29,6 +29,7 @@ export function CaptureForm({
   const [busy, setBusy] = useState(false)
   const normalized = useMemo(() => normalizeHttpUrl(draft.url), [draft.url])
   const open = Boolean(normalized) || Boolean(initial?.url)
+  const fieldId = useId()
 
   function patch(partial: Partial<CardDraft>) {
     setDraft((current) => ({ ...current, ...partial }))
@@ -68,10 +69,13 @@ export function CaptureForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      <label className="mb-2 block text-[11px] text-white/55">آدرس صفحه</label>
+      <label className="mb-2 block text-[12px] text-white/75" htmlFor={`${fieldId}-url`}>
+        آدرس صفحه
+      </label>
       <div className="relative">
-        <Link2 className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-white/35" />
+        <Link2 className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-white/50" />
         <input
+          id={`${fieldId}-url`}
           value={draft.url}
           onChange={(event) => {
             const url = event.target.value
@@ -95,8 +99,11 @@ export function CaptureForm({
       )}
       <div inert={!open} className={open ? 'composer open' : 'composer'}>
         <div className="composer-inner">
-          <label className="mb-2 mt-3 block text-[11px] text-white/55">عنوان</label>
+          <label className="mb-2 mt-3 block text-[12px] text-white/75" htmlFor={`${fieldId}-title`}>
+            عنوان
+          </label>
           <input
+            id={`${fieldId}-title`}
             value={draft.title}
             onChange={(event) => {
               setTitleTouched(true)
@@ -105,8 +112,10 @@ export function CaptureForm({
             placeholder="اسم این لینک رو چی بذاریم؟"
             className="field"
           />
-          <p className="mb-2 mt-3 text-[11px] text-white/55">برای چی نگهش می‌داری؟</p>
-          <div className="flex flex-wrap gap-2">
+          <p className="mb-2 mt-3 text-[12px] text-white/75" id={`${fieldId}-intent`}>
+            برای چی نگهش می‌داری؟
+          </p>
+          <div className="flex flex-wrap gap-2" role="group" aria-labelledby={`${fieldId}-intent`}>
             {INTENTS.map((intent) => (
               <button
                 key={intent}
@@ -119,8 +128,11 @@ export function CaptureForm({
               </button>
             ))}
           </div>
-          <label className="mb-2 mt-3 block text-[11px] text-white/55">یادداشت کوتاه</label>
+          <label className="mb-2 mt-3 block text-[12px] text-white/75" htmlFor={`${fieldId}-note`}>
+            یادداشت کوتاه
+          </label>
           <input
+            id={`${fieldId}-note`}
             value={draft.note}
             onChange={(event) => patch({ note: event.target.value })}
             placeholder="مثلاً از دقیقهٔ پنج ببینم"

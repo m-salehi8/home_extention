@@ -100,10 +100,13 @@ export function SpeedWidget() {
     }
   }
   return (
-    <Glass className={'desk-rail-widget meter speed-meter' + (busy ? ' testing' : '')}>
+    <Glass
+      className={'desk-rail-widget meter speed-meter' + (busy ? ' testing' : '')}
+      aria-labelledby="speed-heading"
+    >
       <Mascot />
-      <h2>
-        <Gauge size={17} />
+      <h2 id="speed-heading">
+        <Gauge size={17} aria-hidden />
         سرعت اینترنت
       </h2>
       <div aria-live="polite" className="meter-readout">
@@ -127,7 +130,7 @@ export function SpeedWidget() {
             ))}
       </div>
       <div className="meter-foot">
-        <button onClick={test}>
+        <button type="button" onClick={test}>
           {busy ? <X /> : speed ? <RefreshCw /> : <ArrowDown />}
           {busy ? 'توقف' : speed ? 'دوباره' : 'تست دانلود'}
         </button>
@@ -209,16 +212,19 @@ export function MemoryWidget() {
   const available = rows?.filter((r) => r.bytes !== undefined) ?? []
   const max = available[0]?.bytes || 1
   const action = (
-    <button onClick={scan} disabled={busy || !runtime}>
+    <button type="button" onClick={scan} disabled={busy || !runtime}>
       <RefreshCw />
       {busy ? 'در حال سنجش…' : allowed ? 'بررسی تب‌ها' : 'فعال‌سازی'}
     </button>
   )
   return (
-    <Glass className={'desk-rail-widget meter ram-meter' + (busy ? ' testing' : '')}>
+    <Glass
+      className={'desk-rail-widget meter ram-meter' + (busy ? ' testing' : '')}
+      aria-labelledby="memory-heading"
+    >
       <Mascot cat />
-      <h2>
-        <MemoryStick size={17} />
+      <h2 id="memory-heading">
+        <MemoryStick size={17} aria-hidden />
         حافظهٔ تب‌ها
       </h2>
       <div className="meter-readout" aria-live="polite">
@@ -238,8 +244,12 @@ export function MemoryWidget() {
       ))}
       {error && <p role="alert">{error}</p>}
       <div className="meter-foot">
-        {allowed ? action : <button onClick={() => setOpen(true)}>شروع بررسی</button>}
-        <button className="meter-more" onClick={() => setOpen(true)}>
+        {allowed ? action : (
+          <button type="button" onClick={() => setOpen(true)}>
+            شروع بررسی
+          </button>
+        )}
+        <button type="button" className="meter-more" onClick={() => setOpen(true)}>
           {rows ? 'همهٔ تب‌ها' : 'راهنما'}
           <ArrowUpLeft />
         </button>
@@ -265,6 +275,7 @@ export function MemoryWidget() {
             {action}
             {allowed && (
               <button
+                type="button"
                 onClick={async () => {
                   await chrome.permissions.remove(pageAccess)
                 }}

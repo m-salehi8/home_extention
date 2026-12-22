@@ -9,10 +9,11 @@
 /* ——— Slidecraft: deck hero + stage column ——— */
 .desk-dashboard.layout-slidecraft {
   grid-template-columns: 252px minmax(480px, 1fr) 268px;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
   grid-template-areas:
     'deck-hero deck-hero deck-hero'
     'topbar topbar topbar'
+    'nav nav nav'
     'rail-start main rail-end';
   gap: 20px 28px;
   padding: 18px 24px 28px;
@@ -167,10 +168,11 @@
 /* ——— Tide: masthead + editorial rails ——— */
 .desk-dashboard.layout-tide {
   grid-template-columns: 252px minmax(460px, 1fr) 268px;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
   grid-template-areas:
     'tide-mast tide-mast tide-mast'
     'topbar topbar topbar'
+    'nav nav nav'
     'rail-start main rail-end';
   gap: 20px 28px;
   padding: 22px 28px 28px;
@@ -358,9 +360,10 @@
 /* ——— Dunelight: pill topbar + three-column laptop grid ——— */
 .desk-dashboard.layout-dunelight {
   grid-template-columns: 252px minmax(460px, 1fr) 268px;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   grid-template-areas:
     'topbar topbar topbar'
+    'nav nav nav'
     'rail-start main rail-end';
   gap: 14px 16px;
   padding: 14px 16px 18px;
@@ -443,6 +446,7 @@
   grid-template-columns: 252px minmax(460px, 1fr) 268px;
   grid-template-areas:
     'topbar topbar topbar'
+    'nav nav nav'
     'rail-start main rail-end';
   gap: 16px 20px;
   padding: 16px 20px 22px;

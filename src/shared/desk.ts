@@ -35,3 +35,12 @@ export function upgradeDesk(desk: Desk = defaultDesk): Desk {
     right: visible.has('memory') ? desk.right : ['memory', ...desk.right],
   }
 }
+
+export function visibleWidgets(desk?: Desk): Widget[] {
+  const next = upgradeDesk(desk)
+  return [...next.right, ...next.left]
+}
+
+export function sectionId(id: 'search' | 'links' | Widget) {
+  return `section-${id}`
+}

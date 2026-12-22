@@ -48,9 +48,9 @@ export function Backup() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   return (
-    <details className="space-y-3">
-      <summary className="cursor-pointer accent-text">پشتیبان‌گیری و بازیابی</summary>
-      <p className="text-xs leading-6">
+    <details className="settings-panel space-y-3" id="settings-backup">
+      <summary className="settings-summary">پشتیبان‌گیری و بازیابی</summary>
+      <p className="text-xs leading-6 text-white/80">
         رمز فایل باید حداقل ۱۲ کاراکتر باشد و قابل بازیابی نیست. برای باز کردن کدهای ورود، رمز قفل قبلی
         را هم نگه دار.
       </p>
@@ -96,19 +96,24 @@ export function Backup() {
           }
         }}
       >
+        <label className="settings-field-label" htmlFor="backup-password">
+          رمز فایل
+        </label>
         <input
+          id="backup-password"
           name="password"
           className="field"
           required
           minLength={12}
           type="password"
-          placeholder="رمز فایل"
+          placeholder="حداقل ۱۲ کاراکتر"
+          autoComplete="new-password"
         />
-        <label className="block text-xs">
+        <label className="block text-xs text-white/80" htmlFor="backup-file">
           فقط برای بازیابی فایل انتخاب کن
-          <input name="file" className="mt-2 w-full" type="file" accept=".json" />
+          <input id="backup-file" name="file" className="mt-2 w-full" type="file" accept=".json" />
         </label>
-        <button className="intent-chip" disabled={busy}>
+        <button type="submit" className="intent-chip" disabled={busy}>
           ادامه
         </button>
       </form>

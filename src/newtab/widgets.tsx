@@ -26,6 +26,7 @@ import {
   weekdayLabels,
 } from '@/shared/jalali'
 import { SEARCH_LABELS, SEARCH_URLS } from '@/shared/labels'
+import { sectionId } from '@/shared/desk'
 import { THEME_BLURBS, THEME_LABELS, THEME_SWATCH, UI_THEMES, type UiThemeId } from '@/shared/themes'
 import { createShortcutId } from '@/shared/storage'
 import type { SearchEngine, Shortcut } from '@/shared/types'
@@ -83,11 +84,12 @@ export function SearchEngineSettings({
       <p className="mb-3 text-[11px] leading-5 text-white/55">
         دکمه‌های کنار نوار جست‌وجو در تب جدید با همین انتخاب باز می‌شوند.
       </p>
-      <div className="desk-settings-engine-row">
+      <div className="desk-settings-engine-row" role="group" aria-label="موتور پیش‌فرض جست‌وجو">
         {(Object.keys(SEARCH_LABELS) as SearchEngine[]).map((item) => (
           <button
             key={item}
             type="button"
+            aria-pressed={engine === item}
             onClick={() => onEngine(item)}
             className={cn('desk-topbar-engine', engine === item && 'desk-topbar-engine-active')}
           >
@@ -135,7 +137,10 @@ export function DeskTopBar({
       </p>
 
       <form
-        className="desk-topbar-search"
+        id={sectionId('search')}
+        className="desk-topbar-search desk-section"
+        tabIndex={-1}
+        aria-label="جست‌وجو در وب"
         onSubmit={(event) => {
           event.preventDefault()
           const trimmed = query.trim()
@@ -143,18 +148,23 @@ export function DeskTopBar({
           window.location.href = `${SEARCH_URLS[searchEngine]}${encodeURIComponent(trimmed)}`
         }}
       >
-        <Search className="size-4 shrink-0 text-white/55" />
+        <Search className="size-4 shrink-0 text-white/70" aria-hidden />
+        <label className="sr-only" htmlFor="web-search">
+          جست‌وجو در وب
+        </label>
         <Input
+          id="web-search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="جست‌وجو در وب…"
-          className="h-9 flex-1 border-0 bg-transparent text-white shadow-none placeholder:text-white/40 focus-visible:ring-0"
+          className="h-9 flex-1 border-0 bg-transparent text-white shadow-none placeholder:text-white/55 focus-visible:ring-0"
         />
-        <div className="desk-topbar-engines">
+        <div className="desk-topbar-engines" role="group" aria-label="موتور جست‌وجو">
           {(Object.keys(SEARCH_LABELS) as SearchEngine[]).map((item) => (
             <button
               key={item}
               type="button"
+              aria-pressed={searchEngine === item}
               onClick={() => onSearchEngine(item)}
               className={cn('desk-topbar-engine', searchEngine === item && 'desk-topbar-engine-active')}
             >
@@ -296,6 +306,8 @@ export function WallpaperWidget({
             type="button"
             onClick={() => onChange(id)}
             className={cn('wallpaper-tile', wallpaperId === id && 'wallpaper-tile-active')}
+            aria-pressed={wallpaperId === id}
+            aria-label={WALLPAPER_LABELS[id]}
           >
             <span
               className="wallpaper block h-14"
@@ -328,10 +340,11 @@ export function ShortcutsWidget({
   const [error, setError] = useState<string | null>(null)
 
   return (
-    <Glass className="desk-rail-widget">
+    <Glass className="desk-rail-widget" aria-labelledby="shortcuts-heading">
       <WidgetTitle
         eyebrow="میانبر"
         title="دم‌دست"
+        titleId="shortcuts-heading"
         action={
           <Button
             type="button"
@@ -359,7 +372,7 @@ export function ShortcutsWidget({
               </a>
               <button
                 type="button"
-                className="absolute top-1 left-1 hidden rounded-full bg-black/40 p-1 text-white group-hover:block"
+                className="shortcut-remove absolute top-1 left-1 rounded-full bg-black/50 p-1.5 text-white"
                 onClick={() => onChange(shortcuts.filter((item) => item.id !== shortcut.id))}
                 aria-label={`حذف ${shortcut.title}`}
               >
@@ -377,13 +390,21 @@ export function ShortcutsWidget({
               اسم و آدرس سایتی رو که زیاد بهش سر می‌زنی بنویس.
             </DialogDescription>
           </DialogHeader>
+          <label className="sr-only" htmlFor="shortcut-title">
+            نام میانبر
+          </label>
           <Input
+            id="shortcut-title"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="نام"
             className="border-white/15 bg-white/8 text-white"
           />
+          <label className="sr-only" htmlFor="shortcut-url">
+            آدرس سایت
+          </label>
           <Input
+            id="shortcut-url"
             value={url}
             onChange={(event) => setUrl(event.target.value)}
             placeholder="https://..."
@@ -427,24 +448,27 @@ export function CalendarWidget({ now }: { now: Date }) {
   const cells = jalaliMonthGrid(now)
 
   return (
-    <Glass className="desk-rail-widget desk-rail-widget-compact calendar-widget">
+    <Glass className="desk-rail-widget desk-rail-widget-compact calendar-widget" aria-labelledby="calendar-heading">
       <WidgetTitle
         eyebrow="تقویم"
         title={`${jalaliMonthName(jalali.month)} ${toFaDigits(jalali.year)}`}
+        titleId="calendar-heading"
       />
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-white/50">
+      <div className="calendar-weekdays grid grid-cols-7 gap-1 text-center text-[11px]" aria-hidden>
         {weekdayLabels().map((day) => (
           <span key={day}>{day}</span>
         ))}
       </div>
-      <div className="mt-1 grid grid-cols-7 gap-1 text-center text-xs">
+      <div className="mt-1 grid grid-cols-7 gap-1 text-center text-xs" role="grid" aria-label="روزهای ماه">
         {cells.map((day, index) => (
           <span
             key={`${day ?? 'empty'}-${index}`}
             className={cn(
               'rounded-full py-1',
-              day === jalali.day ? 'accent-fill font-semibold' : 'text-white/80',
+              day === jalali.day ? 'accent-fill font-semibold' : 'text-white/85',
             )}
+            aria-current={day === jalali.day ? 'date' : undefined}
+            aria-label={day ? `${toFaDigits(day)} ${jalaliMonthName(jalali.month)}` : undefined}
           >
             {day ? toFaDigits(day) : ''}
           </span>
@@ -474,9 +498,9 @@ export function DailyQuestWidget({
   onSkip: () => void
 }) {
   return (
-    <Glass className="desk-rail-widget fortune">
-      <h2>
-        <Sparkles size={18} />
+    <Glass className="desk-rail-widget fortune" aria-labelledby="quest-heading">
+      <h2 id="quest-heading">
+        <Sparkles size={18} aria-hidden />
         فال لینک
       </h2>
       {questCard ? (
@@ -533,18 +557,22 @@ export function DailyNoteWidget({ value }: { value: string }) {
     }
   }
   return (
-    <Glass className="desk-rail-widget desk-rail-widget-note flex flex-col">
-      <WidgetTitle eyebrow="یادداشت" title="یادداشت من" />
+    <Glass className="desk-rail-widget desk-rail-widget-note flex flex-col" aria-labelledby="note-heading">
+      <WidgetTitle eyebrow="یادداشت" title="یادداشت من" titleId="note-heading" />
       {failed && draft !== null && (
-        <button className="text-xs text-amber-200" onClick={() => void write(draft)}>
+        <button type="button" className="text-xs text-amber-200" onClick={() => void write(draft)}>
           ذخیره نشد، دوباره تلاش کن
         </button>
       )}
+      <label className="sr-only" htmlFor="daily-note">
+        یادداشت روزانه
+      </label>
       <Textarea
+        id="daily-note"
         value={draft ?? value}
         onChange={(event) => void write(event.target.value)}
         placeholder="چی توی ذهنته؟"
-        className="min-h-24 flex-1 rounded-2xl border-white/10 bg-white/8 text-white placeholder:text-white/45"
+        className="min-h-24 flex-1 rounded-2xl border-white/10 bg-white/8 text-white placeholder:text-white/55"
       />
     </Glass>
   )

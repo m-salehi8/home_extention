@@ -47,8 +47,10 @@ export function IntentCardView({
             </p>
           </div>
           <button
+            type="button"
             className="star-action"
             aria-pressed={!!card.starred}
+            aria-label={card.starred ? 'برداشتن ستاره' : 'ستاره‌دار کردن'}
             title={card.starred ? 'برداشتن ستاره' : 'ستاره‌دار کردن'}
             onClick={onStar}
           >
@@ -134,15 +136,29 @@ export function IntentCardView({
           باز کردن لینک
         </Button>
         <div className="intent-detail-toolbar" role="toolbar" aria-label="گزینه‌های لینک">
-          <Button size="icon-sm" variant="ghost" title="ویرایش لینک" onClick={onEdit}>
+          <Button size="icon-sm" variant="ghost" title="ویرایش لینک" aria-label="ویرایش لینک" onClick={onEdit}>
             <Pencil />
           </Button>
           {card.status === 'inbox' ? (
             <>
-              <Button type="button" size="icon-sm" variant="ghost" title="انجام شد" onClick={onDone}>
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                title="انجام شد"
+                aria-label="انجام شد"
+                onClick={onDone}
+              >
                 <Check />
               </Button>
-              <Button type="button" size="icon-sm" variant="ghost" title="بایگانی" onClick={onArchive}>
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                title="بایگانی"
+                aria-label="بایگانی"
+                onClick={onArchive}
+              >
                 <Archive />
               </Button>
             </>
@@ -152,11 +168,18 @@ export function IntentCardView({
                 size="icon-sm"
                 variant="ghost"
                 title="برگرداندن به لینک‌های من"
+                aria-label="برگرداندن به لینک‌های من"
                 onClick={onRestore}
               >
                 <Undo2 />
               </Button>
-              <Button size="icon-sm" variant="ghost" title="حذف لینک" onClick={onDelete}>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                title="حذف لینک"
+                aria-label="حذف لینک"
+                onClick={onDelete}
+              >
                 <Trash2 />
               </Button>
             </>
@@ -166,6 +189,8 @@ export function IntentCardView({
             size="icon-sm"
             variant="ghost"
             title={qrOpen ? 'بستن QR' : 'QR لینک'}
+            aria-label={qrOpen ? 'بستن QR' : 'QR لینک'}
+            aria-pressed={qrOpen}
             onClick={() => setQrOpen((value) => !value)}
           >
             <QrCode />

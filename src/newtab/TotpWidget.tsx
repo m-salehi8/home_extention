@@ -54,11 +54,13 @@ export function TotpPanel({ state }: { state: AppState }) {
   }
 
   return (
-    <Glass className="desk-rail-widget">
+    <Glass className="desk-rail-widget" aria-labelledby="codes-heading">
       <WidgetTitle
         title="کدهای ورود"
+        titleId="codes-heading"
         action={
           <button
+            type="button"
             className="intent-chip"
             onClick={() => (active || expanded ? lock() : setExpanded(true))}
           >
@@ -116,29 +118,39 @@ export function TotpPanel({ state }: { state: AppState }) {
                 }
               }}
             >
+              <label className="sr-only" htmlFor="totp-password">
+                رمز شخصی
+              </label>
               <input
+                id="totp-password"
                 className="field"
                 name="password"
                 type="password"
                 required
                 minLength={12}
                 placeholder="رمز شخصی"
+                autoComplete="new-password"
               />
               {!box && (
                 <>
+                  <label className="sr-only" htmlFor="totp-repeat">
+                    تکرار رمز
+                  </label>
                   <input
+                    id="totp-repeat"
                     className="field"
                     name="repeat"
                     type="password"
                     required
                     placeholder="تکرار رمز"
+                    autoComplete="new-password"
                   />
                   <p className="text-xs text-amber-100">
                     حداقل ۱۲ کاراکتر. رمز قابل بازیابی نیست. کدهای بازیابی را جدا نگه دار.
                   </p>
                 </>
               )}
-              <button className="btn-primary" disabled={busy}>
+              <button type="submit" className="btn-primary" disabled={busy}>
                 {box ? 'باز کردن قفل' : 'ساخت قفل'}
               </button>
             </form>
@@ -234,19 +246,31 @@ export function TotpWidget({
 
       {adding ? (
         <div className="mb-4 space-y-2 rounded-2xl border border-white/10 bg-black/15 p-3">
+          <label className="sr-only" htmlFor="totp-issuer">
+            نام سرویس
+          </label>
           <input
+            id="totp-issuer"
             className="field"
             value={issuer}
             onChange={(event) => setIssuer(event.target.value)}
             placeholder="نام سرویس"
           />
+          <label className="sr-only" htmlFor="totp-account">
+            ایمیل یا نام کاربری
+          </label>
           <input
+            id="totp-account"
             className="field"
             value={account}
             onChange={(event) => setAccount(event.target.value)}
             placeholder="ایمیل یا نام کاربری"
           />
+          <label className="sr-only" htmlFor="totp-secret">
+            کلید مخفی
+          </label>
           <input
+            id="totp-secret"
             className="field"
             value={secret}
             onChange={(event) => setSecret(event.target.value)}

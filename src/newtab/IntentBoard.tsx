@@ -134,10 +134,11 @@ export function IntentBoard({
   return (
     <Glass className="intent-board">
       <div className="intent-board-toolbar">
-        <WidgetTitle title={showArchive ? 'بایگانی' : 'لینک‌های من'} />
+        <WidgetTitle title={showArchive ? 'بایگانی' : 'لینک‌های من'} titleId="links-heading" />
         <div className="intent-board-toolbar-actions">
           <BookmarkActions />
           <button
+            type="button"
             className="intent-board-link-btn"
             onClick={() => {
               setShowArchive(!showArchive)
@@ -147,7 +148,7 @@ export function IntentBoard({
             <Archive size={15} />
             {showArchive ? 'لینک‌های من' : 'بایگانی'}
           </button>
-          <button className="add-link accent-fill" onClick={() => setComposer('new')}>
+          <button type="button" className="add-link accent-fill" onClick={() => setComposer('new')}>
             <Plus size={16} />
             لینک جدید
           </button>
@@ -192,8 +193,12 @@ export function IntentBoard({
         </DialogContent>
       </Dialog>
       <div className="library-search">
-        <Search size={17} />
+        <Search size={17} aria-hidden />
+        <label className="sr-only" htmlFor="library-search">
+          جست‌وجو در لینک‌ها و یادداشت‌ها
+        </label>
         <input
+          id="library-search"
           value={query}
           onChange={(event) => {
             setQuery(event.target.value)
@@ -202,11 +207,12 @@ export function IntentBoard({
           placeholder="توی لینک‌ها و یادداشت‌ها بگرد…"
         />
         {query && (
-          <button aria-label="پاک کردن" onClick={() => setQuery('')}>
+          <button type="button" aria-label="پاک کردن جست‌وجو" onClick={() => setQuery('')}>
             <X size={15} />
           </button>
         )}
         <button
+          type="button"
           className="star-filter"
           title="فقط ستاره‌دارها"
           aria-label="فقط ستاره‌دارها"
@@ -215,13 +221,19 @@ export function IntentBoard({
         >
           <Star size={17} fill={stars ? 'currentColor' : 'none'} />
         </button>
-        <button className="filter-trigger" aria-expanded={filters} onClick={() => setFilters(!filters)}>
+        <button
+          type="button"
+          className="filter-trigger"
+          aria-expanded={filters}
+          aria-controls="library-filters"
+          onClick={() => setFilters(!filters)}
+        >
           <SlidersHorizontal size={15} /> فیلتر{' '}
           {typeFilter !== 'all' || intentFilter !== 'all' ? '•' : ''}
         </button>
       </div>
       {filters && (
-        <div className="intent-board-filters">
+        <div className="intent-board-filters" id="library-filters" role="group" aria-label="فیلتر لینک‌ها">
           <FilterChip active={typeFilter === 'all'} onClick={() => setTypeFilter('all')}>
             همه
           </FilterChip>
@@ -283,7 +295,7 @@ export function IntentBoard({
         <div className="dense-library">
           <div className="dense-heading">
             <span>{toFaDigits(visible.length)} لینک</span>
-            <button onClick={() => setOldest(!oldest)}>
+            <button type="button" onClick={() => setOldest(!oldest)}>
               {oldest ? 'قدیمی‌ترین‌ها اول ↑' : 'جدیدترین‌ها اول ↓'}
             </button>
           </div>
@@ -373,8 +385,8 @@ export function RememberWidget({
   })
 
   return (
-    <Glass className="desk-rail-widget">
-      <WidgetTitle eyebrow="حافظه" title="یادته؟" />
+    <Glass className="desk-rail-widget" aria-labelledby="remember-heading">
+      <WidgetTitle eyebrow="حافظه" title="یادته؟" titleId="remember-heading" />
       {stale.length === 0 ? (
         <p className="text-sm leading-7 text-white/65">لینک‌هایی که سه روز بهشون سر نزدی اینجا میان.</p>
       ) : (
@@ -384,7 +396,7 @@ export function RememberWidget({
               key={card.id}
               type="button"
               onClick={() => onOpen(card)}
-              className="w-full rounded-2xl bg-white/8 px-3 py-2.5 text-right transition hover:bg-white/14"
+              className="remember-item w-full rounded-2xl bg-white/8 px-3 py-2.5 text-right transition hover:bg-white/14"
             >
               <p className="truncate text-sm font-medium text-white">{card.title}</p>
               <p className="mt-0.5 truncate text-xs text-white/60">

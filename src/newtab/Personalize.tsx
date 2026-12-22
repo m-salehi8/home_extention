@@ -12,10 +12,14 @@ export function Personalize({
     (id) => !desk.right.includes(id) && !desk.left.includes(id),
   )
   return (
-    <details>
-      <summary className="cursor-pointer accent-text">چیدمان من</summary>
+    <details className="settings-panel" id="settings-layout" open>
+      <summary className="settings-summary">چیدمان من</summary>
+      <label className="settings-field-label" htmlFor="desk-name">
+        نام نمایشی
+      </label>
       <input
-        className="field mt-3"
+        id="desk-name"
+        className="field mt-2"
         placeholder="دوست داری چی صدات کنم؟"
         maxLength={24}
         defaultValue={desk.name}
@@ -25,7 +29,7 @@ export function Personalize({
         const list = side === 'hidden' ? hidden : desk[side]
         return (
           <div key={side} className="mt-3">
-            <p className="text-xs text-white/60">
+            <p className="text-xs text-white/75">
               {side === 'right' ? 'ستون راست' : side === 'left' ? 'ستون چپ' : 'پنهان'}
             </p>
             {list.map((id, index) => {
@@ -37,21 +41,23 @@ export function Personalize({
                 onSave({ ...desk, [side]: next })
               }
               return (
-                <div key={id} className="flex items-center gap-3 border-b border-white/10 py-2">
+                <div key={id} className="personalize-row flex items-center gap-3 border-b border-white/10 py-2">
                   <span className="flex-1">{widgets[id]}</span>
                   {side !== 'hidden' && (
                     <>
                       <button
-                        aria-label="بالاتر"
-                        className="disabled:opacity-25"
+                        type="button"
+                        aria-label={`${widgets[id]} بالاتر`}
+                        className="icon-hit disabled:opacity-25"
                         disabled={!index}
                         onClick={() => move(-1)}
                       >
                         <ArrowUp size={15} />
                       </button>
                       <button
-                        aria-label="پایین‌تر"
-                        className="disabled:opacity-25"
+                        type="button"
+                        aria-label={`${widgets[id]} پایین‌تر`}
+                        className="icon-hit disabled:opacity-25"
                         disabled={index === list.length - 1}
                         onClick={() => move(1)}
                       >
@@ -60,8 +66,8 @@ export function Personalize({
                     </>
                   )}
                   <select
-                    aria-label={widgets[id]}
-                    className="rounded-lg bg-slate-800 p-1 text-xs"
+                    aria-label={`جای ${widgets[id]}`}
+                    className="rounded-lg bg-slate-800 p-1.5 text-xs"
                     value={side}
                     onChange={(event) => {
                       const next = {
@@ -84,7 +90,11 @@ export function Personalize({
           </div>
         )
       })}
-      <button className="intent-chip mt-3" onClick={() => onSave({ ...defaultDesk, name: desk.name })}>
+      <button
+        type="button"
+        className="intent-chip mt-3"
+        onClick={() => onSave({ ...defaultDesk, name: desk.name })}
+      >
         چیدمان اولیه
       </button>
     </details>
