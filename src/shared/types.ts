@@ -54,11 +54,19 @@ export type DailyQuest = {
   cardId: string
 }
 
+export type ClipboardItem = {
+  id: string
+  text: string
+  pinned: boolean
+  createdAt: number
+}
+
 export type AppState = {
   desk?: import("./desk").Desk
   vault?: import("./vault").Sealed
   cards: IntentCard[]
   shortcuts: Shortcut[]
+  clipboardItems: ClipboardItem[]
   wallpaperId: WallpaperId
   uiThemeId: UiThemeId
   dailyNote: string

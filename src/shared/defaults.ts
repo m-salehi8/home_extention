@@ -19,6 +19,7 @@ export function emptyState(): AppState {
     desk: undefined,
     cards: [],
     shortcuts: DEFAULT_SHORTCUTS,
+    clipboardItems: [],
     wallpaperId: 'ridge',
     uiThemeId: 'slidecraft',
     dailyNote: '',

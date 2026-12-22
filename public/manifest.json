@@ -4,7 +4,7 @@
   "version": "1.3.0",
   "description": "یک گوشه برای لینک‌ها، یادداشت‌ها و چیزهایی که می‌خوای بعداً کشف کنی.",
   "optional_host_permissions": ["https://*/*", "http://*/*"],
-  "permissions": ["storage", "activeTab", "scripting", "bookmarks", "favicon"],
+  "permissions": ["storage", "activeTab", "scripting", "bookmarks", "favicon", "clipboardRead", "clipboardWrite"],
   "action": {
     "default_title": "ذخیره در شب‌تاب",
     "default_popup": "popup.html",

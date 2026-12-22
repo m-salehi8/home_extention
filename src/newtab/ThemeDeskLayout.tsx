@@ -1,6 +1,7 @@
 import { SpeedWidget, MemoryWidget } from './Meters'
 import { sectionId, upgradeDesk, visibleWidgets } from '@/shared/desk'
 import { Fragment, memo } from 'react'
+import { ClipboardWidget } from '@/newtab/ClipboardWidget'
 import { IntentBoard, RememberWidget } from '@/newtab/IntentBoard'
 import { SectionNav } from '@/newtab/SectionNav'
 import { TotpPanel } from '@/newtab/TotpWidget'
@@ -26,6 +27,7 @@ export type DeskChromeProps = {
   onTheme: (uiThemeId: UiThemeId) => void
   onWallpaper: (wallpaperId: AppState['wallpaperId']) => void
   onShortcuts: (shortcuts: AppState['shortcuts']) => void
+  onClipboard: (items: AppState['clipboardItems']) => void
   onCards: (cards: IntentCard[]) => Promise<boolean>
   onQuestOpen: () => void
   onQuestDone: () => void
@@ -61,6 +63,7 @@ function Rail({ side, ...props }: DeskChromeProps & { side: 'right' | 'left' }) 
     calendar: <CalendarWidget now={now} />,
     remember: <RememberWidget cards={state.cards} now={now.getTime()} onOpen={props.onRememberOpen} />,
     note: <DailyNoteWidget value={state.dailyNote} />,
+    clipboard: <ClipboardWidget items={state.clipboardItems} onChange={props.onClipboard} />,
     codes: <TotpPanel state={state} />,
     quest: (
       <DailyQuestWidget

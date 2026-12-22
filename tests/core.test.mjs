@@ -167,9 +167,30 @@ test('old layouts gain both meters once, hidden meters stay hidden', async () =>
   const old = { left: ['codes'], right: ['note'], name: 'me' }
   const upgraded = upgradeDesk(old)
   assert.ok(validDesk(upgraded))
-  assert.deepEqual(upgraded.left, ['speed', 'codes'])
+  assert.equal(upgraded.version, 3)
+  assert.deepEqual(upgraded.left, ['speed', 'codes', 'clipboard'])
   assert.deepEqual(upgraded.right, ['memory', 'note'])
   assert.deepEqual(upgradeDesk({ ...upgraded, left: [] }).left, [])
+})
+test('clipboard capture dedupes, pins survive clear, and blank text is ignored', async () => {
+  const {
+    captureClipboardItem,
+    clearClipboardItems,
+    removeClipboardItem,
+    toggleClipboardPin,
+  } = await import('../src/shared/clipboard.ts')
+  let items = captureClipboardItem([], '  سلام  ', 10)
+  items = captureClipboardItem(items, 'دوم', 20)
+  items = captureClipboardItem(items, 'سلام', 30)
+  assert.equal(items.length, 2)
+  assert.equal(items[0].text, 'سلام')
+  items = toggleClipboardPin(items, items[0].id)
+  items = clearClipboardItems(items)
+  assert.equal(items.length, 1)
+  assert.equal(items[0].pinned, true)
+  items = removeClipboardItem(items, items[0].id)
+  assert.deepEqual(items, [])
+  assert.deepEqual(captureClipboardItem([], '   '), [])
 })
 test('download test rejects partial data and never transmits cookies', async (t) => {
   const { measureDownload } = await import('../src/shared/meters.ts')
